@@ -57,7 +57,7 @@ final class AdminApp
 
         wp_enqueue_style(
             'protoxen-seo-fonts',
-            'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap',
+            'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600&display=swap',
             [],
             null
         );

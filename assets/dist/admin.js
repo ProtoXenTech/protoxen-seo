@@ -210,6 +210,20 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
+    Alpine.data('pxDropdown', (options = [], initialValue = '') => ({
+        open: false,
+        value: initialValue,
+        options,
+        selectedLabel() {
+            const found = this.options.find(o => String(o.value) === String(this.value));
+            return found ? found.label : (this.options[0] ? this.options[0].label : 'Select...');
+        },
+        choose(val) {
+            this.value = val;
+            this.open = false;
+        },
+    }));
+
     Alpine.data('pxSeoMetabox', (initial) => ({
         ...initial,
         displayTitle() {

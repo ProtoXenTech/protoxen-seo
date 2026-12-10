@@ -257,14 +257,22 @@ final class Metabox
                     </div>
                     <div class="px-seo-fields">
                         <div class="px-field">
-                            <label for="px_seo_schema"><?php esc_html_e('Schema Type Override', 'protoxen-seo'); ?></label>
-                            <select id="px_seo_schema" name="protoxen_seo[schema_type]" x-model="schema_type">
-                                <option value=""><?php esc_html_e('Automatic (Default)', 'protoxen-seo'); ?></option>
-                                <option value="Article">Article</option>
-                                <option value="BlogPosting">BlogPosting</option>
-                                <option value="NewsArticle">NewsArticle</option>
-                                <option value="WebPage">WebPage</option>
-                            </select>
+                            <label><?php esc_html_e('Schema Type Override', 'protoxen-seo'); ?></label>
+                            <input type="hidden" name="protoxen_seo[schema_type]" x-model="schema_type" />
+                            <div class="px-dropdown" x-data="pxDropdown([{value:'',label:'Automatic (Default)'},{value:'Article',label:'Article'},{value:'BlogPosting',label:'BlogPosting'},{value:'NewsArticle',label:'NewsArticle'},{value:'WebPage',label:'WebPage'}], '')" x-modelable="value" x-model="schema_type" @click.outside="open = false" @keydown.escape.window="open = false">
+                                <button type="button" class="px-dropdown-trigger" :class="open ? 'is-open' : ''" @click="open = !open" :aria-expanded="open">
+                                    <span x-text="selectedLabel()"></span>
+                                    <svg class="px-dropdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                                </button>
+                                <div class="px-dropdown-menu" x-show="open" x-transition style="display:none;">
+                                    <template x-for="opt in options" :key="opt.value">
+                                        <button type="button" class="px-dropdown-item" :class="String(value) === String(opt.value) ? 'is-selected' : ''" @click="choose(opt.value)">
+                                            <span x-text="opt.label"></span>
+                                            <svg class="px-dropdown-check" x-show="String(value) === String(opt.value)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                                        </button>
+                                    </template>
+                                </div>
+                            </div>
                         </div>
                         <div class="px-field">
                             <label><?php esc_html_e('Content Priority', 'protoxen-seo'); ?></label>

@@ -400,10 +400,20 @@ defined('ABSPATH') || exit;
                     </div>
                     <div class="px-field">
                         <label><?php esc_html_e('Knowledge Graph Type', 'protoxen-seo'); ?></label>
-                        <select x-model="settings.general.knowledge_type">
-                            <option value="organization">Organization / Store</option>
-                            <option value="person">Person</option>
-                        </select>
+                        <div class="px-dropdown" x-data="pxDropdown([{value:'organization',label:'Organization / Store'},{value:'person',label:'Person'}], 'organization')" x-modelable="value" x-model="settings.general.knowledge_type" @click.outside="open = false" @keydown.escape.window="open = false">
+                            <button type="button" class="px-dropdown-trigger" :class="open ? 'is-open' : ''" @click="open = !open" :aria-expanded="open">
+                                <span x-text="selectedLabel()"></span>
+                                <svg class="px-dropdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                            </button>
+                            <div class="px-dropdown-menu" x-show="open" x-transition style="display:none;">
+                                <template x-for="opt in options" :key="opt.value">
+                                    <button type="button" class="px-dropdown-item" :class="String(value) === String(opt.value) ? 'is-selected' : ''" @click="choose(opt.value)">
+                                        <span x-text="opt.label"></span>
+                                        <svg class="px-dropdown-check" x-show="String(value) === String(opt.value)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
                     </div>
                     <div class="px-field">
                         <label><?php esc_html_e('Organization / Brand Name', 'protoxen-seo'); ?></label>
@@ -533,10 +543,20 @@ defined('ABSPATH') || exit;
                     </div>
                     <div class="px-field">
                         <label><?php esc_html_e('X / Twitter Card Type', 'protoxen-seo'); ?></label>
-                        <select x-model="settings.social.twitter_card_type">
-                            <option value="summary_large_image">Summary Large Image</option>
-                            <option value="summary">Summary</option>
-                        </select>
+                        <div class="px-dropdown" x-data="pxDropdown([{value:'summary_large_image',label:'Summary Large Image'},{value:'summary',label:'Summary'}], 'summary_large_image')" x-modelable="value" x-model="settings.social.twitter_card_type" @click.outside="open = false" @keydown.escape.window="open = false">
+                            <button type="button" class="px-dropdown-trigger" :class="open ? 'is-open' : ''" @click="open = !open" :aria-expanded="open">
+                                <span x-text="selectedLabel()"></span>
+                                <svg class="px-dropdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                            </button>
+                            <div class="px-dropdown-menu" x-show="open" x-transition style="display:none;">
+                                <template x-for="opt in options" :key="opt.value">
+                                    <button type="button" class="px-dropdown-item" :class="String(value) === String(opt.value) ? 'is-selected' : ''" @click="choose(opt.value)">
+                                        <span x-text="opt.label"></span>
+                                        <svg class="px-dropdown-check" x-show="String(value) === String(opt.value)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
                     </div>
                     <div class="px-field">
                         <label><?php esc_html_e('X / Twitter @handle', 'protoxen-seo'); ?></label>
@@ -581,22 +601,37 @@ defined('ABSPATH') || exit;
                         </div>
                         <div class="px-field">
                             <label><?php esc_html_e('Match Type', 'protoxen-seo'); ?></label>
-                            <select x-model="redirectForm.match_type">
-                                <option value="exact">Exact Match</option>
-                                <option value="starts">Starts With</option>
-                                <option value="contains">Contains</option>
-                                <option value="regex">Regex</option>
-                            </select>
+                            <div class="px-dropdown" x-data="pxDropdown([{value:'exact',label:'Exact Match'},{value:'starts',label:'Starts With'},{value:'contains',label:'Contains'},{value:'regex',label:'Regex'}], 'exact')" x-modelable="value" x-model="redirectForm.match_type" @click.outside="open = false" @keydown.escape.window="open = false">
+                                <button type="button" class="px-dropdown-trigger" :class="open ? 'is-open' : ''" @click="open = !open" :aria-expanded="open">
+                                    <span x-text="selectedLabel()"></span>
+                                    <svg class="px-dropdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                                </button>
+                                <div class="px-dropdown-menu" x-show="open" x-transition style="display:none;">
+                                    <template x-for="opt in options" :key="opt.value">
+                                        <button type="button" class="px-dropdown-item" :class="String(value) === String(opt.value) ? 'is-selected' : ''" @click="choose(opt.value)">
+                                            <span x-text="opt.label"></span>
+                                            <svg class="px-dropdown-check" x-show="String(value) === String(opt.value)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                                        </button>
+                                    </template>
+                                </div>
+                            </div>
                         </div>
                         <div class="px-field">
                             <label><?php esc_html_e('HTTP Status Code', 'protoxen-seo'); ?></label>
-                            <select x-model.number="redirectForm.status_code">
-                                <option value="301">301 Permanent</option>
-                                <option value="302">302 Temporary</option>
-                                <option value="307">307 Temporary Redirect</option>
-                                <option value="410">410 Content Deleted</option>
-                                <option value="451">451 Legal</option>
-                            </select>
+                            <div class="px-dropdown" x-data="pxDropdown([{value:301,label:'301 Permanent'},{value:302,label:'302 Temporary'},{value:307,label:'307 Temporary Redirect'},{value:410,label:'410 Content Deleted'},{value:451,label:'451 Legal'}], 301)" x-modelable="value" x-model="redirectForm.status_code" @click.outside="open = false" @keydown.escape.window="open = false">
+                                <button type="button" class="px-dropdown-trigger" :class="open ? 'is-open' : ''" @click="open = !open" :aria-expanded="open">
+                                    <span x-text="selectedLabel()"></span>
+                                    <svg class="px-dropdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                                </button>
+                                <div class="px-dropdown-menu" x-show="open" x-transition style="display:none;">
+                                    <template x-for="opt in options" :key="opt.value">
+                                        <button type="button" class="px-dropdown-item" :class="String(value) === String(opt.value) ? 'is-selected' : ''" @click="choose(opt.value)">
+                                            <span x-text="opt.label"></span>
+                                            <svg class="px-dropdown-check" x-show="String(value) === String(opt.value)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                                        </button>
+                                    </template>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <div style="display:flex;gap:8px;justify-content:flex-end;">

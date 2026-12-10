@@ -340,3 +340,35 @@
 .px-check-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--px-border); border-radius: 8px; font-size: 12px; cursor: pointer; background: #fafafa; }
 .px-suggestions-list { display: flex; flex-direction: column; gap: 10px; }
 .px-suggestion-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--px-border); border-radius: 8px; background: #fafafa; }
+
+/* Custom Dropdown */
+.px-dropdown { position: relative; width: 100%; }
+.px-dropdown-trigger {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 11px; border: 1px solid var(--px-border); border-radius: 8px;
+    background: #fafafa; color: var(--px-text); font-size: 13px; font-weight: 400;
+    cursor: pointer; text-align: left;
+    transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+.px-dropdown-trigger:hover { background: #fff; border-color: #d4d4d8; }
+.px-dropdown-trigger.is-open, .px-dropdown-trigger:focus-visible {
+    outline: none; background: #fff; border-color: var(--px-accent);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+}
+.px-dropdown-chevron { width: 15px; height: 15px; color: var(--px-subtle); transition: transform 160ms ease; flex-shrink: 0; }
+.px-dropdown-trigger.is-open .px-dropdown-chevron { transform: rotate(180deg); color: var(--px-accent); }
+.px-dropdown-menu {
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 60;
+    background: var(--px-surface); border: 1px solid var(--px-border); border-radius: 10px;
+    padding: 5px; box-shadow: 0 12px 28px -6px rgba(24, 24, 27, 0.14), 0 4px 10px -4px rgba(24, 24, 27, 0.06);
+    max-height: 240px; overflow-y: auto;
+}
+.px-dropdown-item {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 10px; border: none; border-radius: 7px; background: transparent;
+    color: var(--px-text-soft); font-size: 13px; font-weight: 400; text-align: left; cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
+}
+.px-dropdown-item:hover { background: var(--px-bg); color: var(--px-text); }
+.px-dropdown-item.is-selected { background: var(--px-accent-soft); color: var(--px-accent); font-weight: 500; }
+.px-dropdown-check { width: 14px; height: 14px; color: var(--px-accent); flex-shrink: 0; }

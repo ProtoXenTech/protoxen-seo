@@ -4,6 +4,9 @@ namespace ProtoXen\SEO\REST;
 
 use ProtoXen\SEO\Core\Migrator;
 use ProtoXen\SEO\Core\Options;
+use ProtoXen\SEO\IndexNow\Client as IndexNowClient;
+use ProtoXen\SEO\Monitor404\Logger as Monitor404Logger;
+use ProtoXen\SEO\Redirects\Manager as RedirectsManager;
 use ProtoXen\SEO\Sitemap\Generator as SitemapGenerator;
 
 defined('ABSPATH') || exit;
@@ -44,6 +47,66 @@ final class ApiController
         register_rest_route(self::NAMESPACE, '/sitemap/flush', [
             'methods'             => 'POST',
             'callback'            => [$this, 'flush_sitemap'],
+            'permission_callback' => [$this, 'can_manage'],
+        ]);
+
+        // Redirections
+        register_rest_route(self::NAMESPACE, '/redirects', [
+            [
+                'methods'             => 'GET',
+                'callback'            => [$this, 'get_redirects'],
+                'permission_callback' => [$this, 'can_manage'],
+            ],
+            [
+                'methods'             => 'POST',
+                'callback'            => [$this, 'save_redirect'],
+                'permission_callback' => [$this, 'can_manage'],
+            ],
+        ]);
+
+        register_rest_route(self::NAMESPACE, '/redirects/(?P<id>\d+)', [
+            'methods'             => 'DELETE',
+            'callback'            => [$this, 'delete_redirect'],
+            'permission_callback' => [$this, 'can_manage'],
+        ]);
+
+        // 404 Monitor
+        register_rest_route(self::NAMESPACE, '/404-logs', [
+            [
+                'methods'             => 'GET',
+                'callback'            => [$this, 'get_404_logs'],
+                'permission_callback' => [$this, 'can_manage'],
+            ],
+            [
+                'methods'             => 'DELETE',
+                'callback'            => [$this, 'clear_404_logs'],
+                'permission_callback' => [$this, 'can_manage'],
+            ],
+        ]);
+
+        register_rest_route(self::NAMESPACE, '/404-logs/(?P<id>\d+)', [
+            'methods'             => 'DELETE',
+            'callback'            => [$this, 'delete_404_log'],
+            'permission_callback' => [$this, 'can_manage'],
+        ]);
+
+        // IndexNow
+        register_rest_route(self::NAMESPACE, '/indexnow', [
+            [
+                'methods'             => 'GET',
+                'callback'            => [$this, 'get_indexnow'],
+                'permission_callback' => [$this, 'can_manage'],
+            ],
+            [
+                'methods'             => 'POST',
+                'callback'            => [$this, 'submit_indexnow'],
+                'permission_callback' => [$this, 'can_manage'],
+            ],
+        ]);
+
+        register_rest_route(self::NAMESPACE, '/indexnow/regenerate', [
+            'methods'             => 'POST',
+            'callback'            => [$this, 'regenerate_indexnow_key'],
             'permission_callback' => [$this, 'can_manage'],
         ]);
     }
@@ -102,6 +165,101 @@ final class ApiController
         SitemapGenerator::invalidate_cache();
         flush_rewrite_rules(false);
         return rest_ensure_response(['flushed' => true]);
+    }
+
+    public function get_redirects(\WP_REST_Request $request): \WP_REST_Response
+    {
+        global $wpdb;
+        $table  = RedirectsManager::table();
+        $search = sanitize_text_field((string) $request->get_param('search'));
+        if ($search !== '') {
+            $like = '%' . $wpdb->esc_like($search) . '%';
+            $rows = $wpdb->get_results($wpdb->prepare(
+                "SELECT * FROM {$table} WHERE source_url LIKE %s OR target_url LIKE %s ORDER BY id DESC LIMIT 200",
+                $like,
+                $like
+            ), ARRAY_A);
+        } else {
+            $rows = $wpdb->get_results("SELECT * FROM {$table} ORDER BY id DESC LIMIT 200", ARRAY_A);
+        }
+        return rest_ensure_response(['items' => is_array($rows) ? $rows : []]);
+    }
+
+    public function save_redirect(\WP_REST_Request $request): \WP_REST_Response
+    {
+        $payload = $request->get_json_params();
+        if (!is_array($payload) || empty($payload['source_url'])) {
+            return new \WP_REST_Response(['message' => __('Source URL is required.', 'protoxen-seo')], 400);
+        }
+
+        $id = RedirectsManager::upsert([
+            'id'          => (int) ($payload['id'] ?? 0),
+            'source_url'  => sanitize_text_field((string) $payload['source_url']),
+            'target_url'  => sanitize_text_field((string) ($payload['target_url'] ?? '')),
+            'match_type'  => sanitize_key((string) ($payload['match_type'] ?? 'exact')),
+            'status_code' => (int) ($payload['status_code'] ?? 301),
+            'status'      => sanitize_key((string) ($payload['status'] ?? 'active')),
+        ]);
+
+        if (!empty($payload['from_404_id'])) {
+            Monitor404Logger::delete((int) $payload['from_404_id']);
+        }
+
+        return rest_ensure_response(['id' => $id, 'saved' => true]);
+    }
+
+    public function delete_redirect(\WP_REST_Request $request): \WP_REST_Response
+    {
+        $deleted = RedirectsManager::delete((int) $request->get_param('id'));
+        return rest_ensure_response(['deleted' => $deleted]);
+    }
+
+    public function get_404_logs(): \WP_REST_Response
+    {
+        global $wpdb;
+        $table = Monitor404Logger::table();
+        $rows  = $wpdb->get_results("SELECT * FROM {$table} ORDER BY hits DESC, last_accessed DESC LIMIT 200", ARRAY_A);
+        return rest_ensure_response(['items' => is_array($rows) ? $rows : []]);
+    }
+
+    public function delete_404_log(\WP_REST_Request $request): \WP_REST_Response
+    {
+        $deleted = Monitor404Logger::delete((int) $request->get_param('id'));
+        return rest_ensure_response(['deleted' => $deleted]);
+    }
+
+    public function clear_404_logs(): \WP_REST_Response
+    {
+        Monitor404Logger::clear_all();
+        return rest_ensure_response(['cleared' => true]);
+    }
+
+    public function get_indexnow(): \WP_REST_Response
+    {
+        $key = IndexNowClient::get_api_key();
+        return rest_ensure_response([
+            'key'      => $key,
+            'key_url'  => home_url('/' . $key . '.txt'),
+            'log'      => IndexNowClient::get_log(),
+        ]);
+    }
+
+    public function submit_indexnow(\WP_REST_Request $request): \WP_REST_Response
+    {
+        $payload = $request->get_json_params();
+        $raw     = is_array($payload) ? (string) ($payload['urls'] ?? '') : '';
+        $urls    = array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $raw) ?: []));
+        $result  = IndexNowClient::submit_urls($urls, false);
+        return rest_ensure_response(array_merge($result, ['log' => IndexNowClient::get_log()]));
+    }
+
+    public function regenerate_indexnow_key(): \WP_REST_Response
+    {
+        $key = IndexNowClient::regenerate_key();
+        return rest_ensure_response([
+            'key'     => $key,
+            'key_url' => home_url('/' . $key . '.txt'),
+        ]);
     }
 
     /**

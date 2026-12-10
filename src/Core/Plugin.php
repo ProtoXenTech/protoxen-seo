@@ -5,6 +5,9 @@ namespace ProtoXen\SEO\Core;
 use ProtoXen\SEO\Admin\AdminApp;
 use ProtoXen\SEO\Frontend\Head;
 use ProtoXen\SEO\Frontend\OpenGraph;
+use ProtoXen\SEO\IndexNow\Client as IndexNowClient;
+use ProtoXen\SEO\Monitor404\Logger as Monitor404Logger;
+use ProtoXen\SEO\Redirects\Manager as RedirectsManager;
 use ProtoXen\SEO\REST\ApiController;
 use ProtoXen\SEO\Schema\Graph;
 use ProtoXen\SEO\Sitemap\Router as SitemapRouter;
@@ -37,7 +40,20 @@ final class Plugin
         }
         $this->booted = true;
 
+        Installer::maybe_upgrade();
         Migrator::register_cli();
+
+        if (Options::is_module_active('redirects')) {
+            (new RedirectsManager())->register();
+        }
+
+        if (Options::is_module_active('monitor_404')) {
+            (new Monitor404Logger())->register();
+        }
+
+        if (Options::is_module_active('indexnow')) {
+            (new IndexNowClient())->register();
+        }
 
         // Core Frontend Head (titles, descriptions, robots, canonical)
         (new Head())->register();

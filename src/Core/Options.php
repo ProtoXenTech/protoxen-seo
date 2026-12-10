@@ -35,6 +35,9 @@ final class Options
                 'opengraph'   => true,
                 'woocommerce' => true,
                 'llms_txt'    => true,
+                'redirects'   => true,
+                'monitor_404' => true,
+                'indexnow'    => true,
             ],
             'general' => [
                 'separator'         => '|',
@@ -49,6 +52,8 @@ final class Options
                 'social_profiles'   => [],
                 'robots_txt_extra'  => '',
                 'llms_txt_intro'    => '',
+                'auto_redirect_slugs' => true,
+                'indexnow_post_types' => ['post', 'page', 'product'],
             ],
             'titles' => [
                 'home_title'             => '%sitename% %sep% %sitedesc%',

@@ -157,3 +157,17 @@
 
 .px-checkbox-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .px-check-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--px-border); border-radius: 8px; font-size: 12px; cursor: pointer; }
+
+.px-table-wrap { padding: 0; overflow-x: auto; }
+.px-table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+.px-table th { padding: 10px 14px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--px-muted); background: var(--px-bg); border-bottom: 1px solid var(--px-border); }
+.px-table td { padding: 10px 14px; border-bottom: 1px solid var(--px-border); vertical-align: middle; }
+.px-table tr:last-child td { border-bottom: none; }
+.px-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; word-break: break-all; }
+.px-muted { color: var(--px-muted); font-size: 12px; }
+.px-empty { text-align: center; color: var(--px-muted); padding: 24px !important; }
+.px-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 500; background: var(--px-bg); border: 1px solid var(--px-border); }
+.px-actions-cell { text-align: right; white-space: nowrap; }
+.px-link-btn { border: none; background: transparent; color: var(--px-text); font-size: 12px; font-weight: 500; cursor: pointer; padding: 2px 6px; text-decoration: underline; }
+.px-link-btn.is-danger { color: #dc2626; }
+.px-code { background: var(--px-bg); border: 1px solid var(--px-border); border-radius: 6px; padding: 4px 8px; font-size: 12px; }

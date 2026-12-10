@@ -3,7 +3,7 @@
  * Plugin Name: ProtoXen SEO
  * Plugin URI:  https://protoxen.com
  * Description: Lightweight, modern, and modular WordPress & WooCommerce SEO plugin with clean JSON-LD schema, XML sitemaps, OpenGraph, and live SERP previews.
- * Version:     1.0.0
+ * Version:     1.1.0
  * Author:      ProtoXen
  * Author URI:  https://protoxen.com
  * License:     GPL-2.0-or-later
@@ -14,7 +14,7 @@
 
 defined('ABSPATH') || exit;
 
-define('PROTOXEN_SEO_VERSION', '1.0.0');
+define('PROTOXEN_SEO_VERSION', '1.1.0');
 define('PROTOXEN_SEO_FILE', __FILE__);
 define('PROTOXEN_SEO_PATH', plugin_dir_path(__FILE__));
 define('PROTOXEN_SEO_URL', plugin_dir_url(__FILE__));
@@ -32,7 +32,9 @@ spl_autoload_register(static function (string $class): void {
 });
 
 register_activation_hook(__FILE__, static function (): void {
+    \ProtoXen\SEO\Core\Installer::install_tables();
     \ProtoXen\SEO\Core\Options::ensure_defaults();
+    update_option('protoxen_seo_db_version', \ProtoXen\SEO\Core\Installer::DB_VERSION, true);
     (new \ProtoXen\SEO\Sitemap\Router())->register_rules();
     (new \ProtoXen\SEO\Technical\RobotsAndLlms())->register_rules();
     flush_rewrite_rules();

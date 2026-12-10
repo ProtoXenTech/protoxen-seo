@@ -17,6 +17,7 @@ final class AdminApp
         add_action('admin_enqueue_scripts', [$this, 'enqueue_assets']);
 
         (new Metabox())->register();
+        (new TermMetabox())->register();
 
         // Add SEO status column to Posts, Pages, and Products.
         foreach (['post', 'page', 'product'] as $pt) {

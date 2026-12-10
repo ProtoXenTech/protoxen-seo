@@ -60,6 +60,18 @@ defined('ABSPATH') || exit;
                 <svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
                 <span><?php esc_html_e('XML Sitemaps', 'protoxen-seo'); ?></span>
             </button>
+            <button type="button" @click="openRedirects()" :class="section === 'redirects' ? 'is-active' : ''" class="px-nav-item" x-show="settings.modules.redirects">
+                <svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M18 8L22 12L18 16"/><path d="M2 12H22"/></svg>
+                <span><?php esc_html_e('Redirections', 'protoxen-seo'); ?></span>
+            </button>
+            <button type="button" @click="open404()" :class="section === 'monitor404' ? 'is-active' : ''" class="px-nav-item" x-show="settings.modules.monitor_404">
+                <svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                <span><?php esc_html_e('404 Monitor', 'protoxen-seo'); ?></span>
+            </button>
+            <button type="button" @click="openIndexNow()" :class="section === 'indexnow' ? 'is-active' : ''" class="px-nav-item" x-show="settings.modules.indexnow">
+                <svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                <span><?php esc_html_e('IndexNow', 'protoxen-seo'); ?></span>
+            </button>
             <button type="button" @click="section = 'woocommerce'" :class="section === 'woocommerce' ? 'is-active' : ''" class="px-nav-item" x-show="health.woocommerce">
                 <svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
                 <span><?php esc_html_e('WooCommerce SEO', 'protoxen-seo'); ?></span>
@@ -129,6 +141,27 @@ defined('ABSPATH') || exit;
                             <p><?php esc_html_e('Serve /llms.txt to guide AI search engines to your key pages and categories.', 'protoxen-seo'); ?></p>
                         </div>
                         <input type="checkbox" x-model="settings.modules.llms_txt" />
+                    </label>
+                    <label class="px-module-card">
+                        <div>
+                            <h3><?php esc_html_e('Redirections', 'protoxen-seo'); ?></h3>
+                            <p><?php esc_html_e('301/302/410 URL redirect manager with automatic slug-change protection.', 'protoxen-seo'); ?></p>
+                        </div>
+                        <input type="checkbox" x-model="settings.modules.redirects" />
+                    </label>
+                    <label class="px-module-card">
+                        <div>
+                            <h3><?php esc_html_e('404 Monitor', 'protoxen-seo'); ?></h3>
+                            <p><?php esc_html_e('Track broken URLs with bot/asset noise filtering and 1-click redirect creation.', 'protoxen-seo'); ?></p>
+                        </div>
+                        <input type="checkbox" x-model="settings.modules.monitor_404" />
+                    </label>
+                    <label class="px-module-card">
+                        <div>
+                            <h3><?php esc_html_e('IndexNow', 'protoxen-seo'); ?></h3>
+                            <p><?php esc_html_e('Instantly notify Bing, Yandex, and Naver when posts or products change.', 'protoxen-seo'); ?></p>
+                        </div>
+                        <input type="checkbox" x-model="settings.modules.indexnow" />
                     </label>
                 </div>
             </section>
@@ -297,6 +330,164 @@ defined('ABSPATH') || exit;
                         <span><?php esc_html_e('Include OfferShippingDetails from active WooCommerce Flat-Rate Zones', 'protoxen-seo'); ?></span>
                         <input type="checkbox" x-model="settings.woocommerce.include_shipping" />
                     </label>
+                </div>
+            </section>
+
+            <!-- Redirections -->
+            <section x-show="section === 'redirects'" class="px-section" style="display:none;">
+                <h2 class="px-section-title"><?php esc_html_e('Redirections Manager', 'protoxen-seo'); ?></h2>
+                <div class="px-card" style="margin-bottom:16px;">
+                    <div class="px-form-grid">
+                        <div class="px-field">
+                            <label><?php esc_html_e('Source Path', 'protoxen-seo'); ?></label>
+                            <input type="text" x-model="redirectForm.source_url" placeholder="/old-page/" />
+                        </div>
+                        <div class="px-field">
+                            <label><?php esc_html_e('Destination URL', 'protoxen-seo'); ?></label>
+                            <input type="text" x-model="redirectForm.target_url" placeholder="/new-page/ or https://..." />
+                        </div>
+                        <div class="px-field">
+                            <label><?php esc_html_e('Match Type', 'protoxen-seo'); ?></label>
+                            <select x-model="redirectForm.match_type">
+                                <option value="exact">Exact Match</option>
+                                <option value="starts">Starts With</option>
+                                <option value="contains">Contains</option>
+                                <option value="regex">Regex</option>
+                            </select>
+                        </div>
+                        <div class="px-field">
+                            <label><?php esc_html_e('HTTP Status Code', 'protoxen-seo'); ?></label>
+                            <select x-model.number="redirectForm.status_code">
+                                <option value="301">301 Permanent</option>
+                                <option value="302">302 Temporary</option>
+                                <option value="307">307 Temporary Redirect</option>
+                                <option value="410">410 Content Deleted</option>
+                                <option value="451">451 Legal</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:8px;justify-content:flex-end;">
+                        <button type="button" class="px-btn-secondary" x-show="redirectForm.id" @click="resetRedirectForm()"><?php esc_html_e('Cancel', 'protoxen-seo'); ?></button>
+                        <button type="button" class="px-btn-primary" @click="saveRedirect()"><?php esc_html_e('Save Redirect', 'protoxen-seo'); ?></button>
+                    </div>
+                </div>
+
+                <div class="px-card px-table-wrap">
+                    <table class="px-table">
+                        <thead>
+                            <tr>
+                                <th><?php esc_html_e('Source', 'protoxen-seo'); ?></th>
+                                <th><?php esc_html_e('Target', 'protoxen-seo'); ?></th>
+                                <th><?php esc_html_e('Type', 'protoxen-seo'); ?></th>
+                                <th><?php esc_html_e('Hits', 'protoxen-seo'); ?></th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-if="redirects.length === 0">
+                                <tr><td colspan="5" class="px-empty"><?php esc_html_e('No redirects configured yet.', 'protoxen-seo'); ?></td></tr>
+                            </template>
+                            <template x-for="row in redirects" :key="row.id">
+                                <tr>
+                                    <td class="px-mono" x-text="row.source_url"></td>
+                                    <td class="px-mono" x-text="row.target_url || '—'"></td>
+                                    <td><span class="px-badge" x-text="row.status_code + ' · ' + row.match_type"></span></td>
+                                    <td class="tabular-nums" x-text="row.hits"></td>
+                                    <td class="px-actions-cell">
+                                        <button type="button" class="px-link-btn" @click="editRedirect(row)"><?php esc_html_e('Edit', 'protoxen-seo'); ?></button>
+                                        <button type="button" class="px-link-btn is-danger" @click="deleteRedirect(row.id)"><?php esc_html_e('Delete', 'protoxen-seo'); ?></button>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 404 Monitor -->
+            <section x-show="section === 'monitor404'" class="px-section" style="display:none;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                    <h2 class="px-section-title" style="margin:0;"><?php esc_html_e('404 Monitor', 'protoxen-seo'); ?></h2>
+                    <button type="button" class="px-btn-secondary" @click="clear404Logs()" x-show="logs404.length > 0"><?php esc_html_e('Clear All Logs', 'protoxen-seo'); ?></button>
+                </div>
+                <div class="px-card px-table-wrap">
+                    <table class="px-table">
+                        <thead>
+                            <tr>
+                                <th><?php esc_html_e('URI', 'protoxen-seo'); ?></th>
+                                <th><?php esc_html_e('Referrer', 'protoxen-seo'); ?></th>
+                                <th><?php esc_html_e('Hits', 'protoxen-seo'); ?></th>
+                                <th><?php esc_html_e('Last Seen', 'protoxen-seo'); ?></th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-if="logs404.length === 0">
+                                <tr><td colspan="5" class="px-empty"><?php esc_html_e('No 404 errors recorded.', 'protoxen-seo'); ?></td></tr>
+                            </template>
+                            <template x-for="row in logs404" :key="row.id">
+                                <tr>
+                                    <td class="px-mono" x-text="row.uri"></td>
+                                    <td class="px-muted" x-text="row.referrer || '—'"></td>
+                                    <td class="tabular-nums" x-text="row.hits"></td>
+                                    <td class="tabular-nums px-muted" x-text="row.last_accessed"></td>
+                                    <td class="px-actions-cell">
+                                        <button type="button" class="px-link-btn" @click="convert404(row)"><?php esc_html_e('Redirect', 'protoxen-seo'); ?></button>
+                                        <button type="button" class="px-link-btn is-danger" @click="delete404(row.id)"><?php esc_html_e('Dismiss', 'protoxen-seo'); ?></button>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- IndexNow -->
+            <section x-show="section === 'indexnow'" class="px-section" style="display:none;">
+                <h2 class="px-section-title"><?php esc_html_e('IndexNow Instant Indexing', 'protoxen-seo'); ?></h2>
+                <div class="px-card" style="margin-bottom:16px;">
+                    <div class="px-field">
+                        <label><?php esc_html_e('API Key & Verification File', 'protoxen-seo'); ?></label>
+                        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                            <code class="px-code" x-text="indexnow.key"></code>
+                            <a :href="indexnow.key_url" target="_blank" class="px-link-btn" x-text="indexnow.key_url"></a>
+                            <button type="button" class="px-btn-secondary" @click="regenerateIndexNowKey()"><?php esc_html_e('Regenerate Key', 'protoxen-seo'); ?></button>
+                        </div>
+                    </div>
+                    <div class="px-field" style="margin-top:14px;">
+                        <label><?php esc_html_e('Submit URLs Manually (one per line)', 'protoxen-seo'); ?></label>
+                        <textarea rows="3" x-model="indexnowUrls" placeholder="https://example.com/product/sample/"></textarea>
+                    </div>
+                    <div style="display:flex;justify-content:flex-end;">
+                        <button type="button" class="px-btn-primary" @click="submitIndexNow()" :disabled="submittingIndexNow">
+                            <span x-show="!submittingIndexNow"><?php esc_html_e('Submit to IndexNow', 'protoxen-seo'); ?></span>
+                            <span x-show="submittingIndexNow" style="display:none;"><?php esc_html_e('Submitting...', 'protoxen-seo'); ?></span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="px-card px-table-wrap">
+                    <table class="px-table">
+                        <thead>
+                            <tr>
+                                <th><?php esc_html_e('Time (UTC)', 'protoxen-seo'); ?></th>
+                                <th><?php esc_html_e('URLs', 'protoxen-seo'); ?></th>
+                                <th><?php esc_html_e('Status', 'protoxen-seo'); ?></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-if="indexnow.log.length === 0">
+                                <tr><td colspan="3" class="px-empty"><?php esc_html_e('No IndexNow submissions yet.', 'protoxen-seo'); ?></td></tr>
+                            </template>
+                            <template x-for="(entry, idx) in indexnow.log" :key="idx">
+                                <tr>
+                                    <td class="tabular-nums px-muted" x-text="entry.time"></td>
+                                    <td class="px-mono" x-text="(entry.urls || []).join(', ')"></td>
+                                    <td><span class="px-badge" x-text="entry.message"></span></td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
                 </div>
             </section>
 

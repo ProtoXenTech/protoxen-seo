@@ -7,13 +7,19 @@ document.addEventListener('alpine:init', () => {
         migrating: false,
         version: (window.ProtoXenSeoConfig && window.ProtoXenSeoConfig.version) || '1.0.0',
         settings: {
-            modules: { sitemap: true, schema: true, opengraph: true, woocommerce: true, llms_txt: true },
+            modules: { sitemap: true, schema: true, opengraph: true, woocommerce: true, llms_txt: true, redirects: true, monitor_404: true, indexnow: true },
             general: {},
             titles: {},
             social: {},
             sitemap: {},
             woocommerce: {},
         },
+        redirects: [],
+        redirectForm: { id: 0, source_url: '', target_url: '', match_type: 'exact', status_code: 301, from_404_id: 0 },
+        logs404: [],
+        indexnow: { key: '', key_url: '', log: [] },
+        indexnowUrls: '',
+        submittingIndexNow: false,
         health: {
             sitemap_url: '',
             published_posts: 0,
@@ -76,7 +82,7 @@ document.addEventListener('alpine:init', () => {
                 });
                 const data = await res.json();
                 this.notify(
-                    `Migrated ${data.post_meta_migrated || 0} post meta and ${data.term_meta_migrated || 0} term meta entries.`,
+                    `Migrated ${data.post_meta_migrated || 0} post meta, ${data.term_meta_migrated || 0} term meta, ${data.redirects_migrated || 0} redirects, and ${data.logs_404_migrated || 0} 404 logs.`,
                     'success'
                 );
             } catch (e) {
@@ -96,6 +102,98 @@ document.addEventListener('alpine:init', () => {
             } catch (e) {
                 this.notify('Flush failed.', 'error');
             }
+        },
+
+        async openRedirects() {
+            this.section = 'redirects';
+            const res = await fetch(`${ProtoXenSeoConfig.restUrl}/redirects`, { headers: { 'X-WP-Nonce': ProtoXenSeoConfig.nonce } });
+            const data = await res.json();
+            this.redirects = data.items || [];
+        },
+
+        resetRedirectForm() {
+            this.redirectForm = { id: 0, source_url: '', target_url: '', match_type: 'exact', status_code: 301, from_404_id: 0 };
+        },
+
+        editRedirect(row) {
+            this.redirectForm = { id: row.id, source_url: row.source_url, target_url: row.target_url, match_type: row.match_type, status_code: Number(row.status_code), from_404_id: 0 };
+        },
+
+        async saveRedirect() {
+            const res = await fetch(`${ProtoXenSeoConfig.restUrl}/redirects`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': ProtoXenSeoConfig.nonce },
+                body: JSON.stringify(this.redirectForm),
+            });
+            const data = await res.json();
+            if (res.ok && data.saved) {
+                this.notify('Redirect saved.', 'success');
+                this.resetRedirectForm();
+                this.openRedirects();
+            } else {
+                this.notify(data.message || 'Failed to save redirect.', 'error');
+            }
+        },
+
+        async deleteRedirect(id) {
+            await fetch(`${ProtoXenSeoConfig.restUrl}/redirects/${id}`, { method: 'DELETE', headers: { 'X-WP-Nonce': ProtoXenSeoConfig.nonce } });
+            this.redirects = this.redirects.filter(r => r.id !== id);
+            this.notify('Redirect deleted.', 'success');
+        },
+
+        async open404() {
+            this.section = 'monitor404';
+            const res = await fetch(`${ProtoXenSeoConfig.restUrl}/404-logs`, { headers: { 'X-WP-Nonce': ProtoXenSeoConfig.nonce } });
+            const data = await res.json();
+            this.logs404 = data.items || [];
+        },
+
+        convert404(row) {
+            this.redirectForm = { id: 0, source_url: row.uri, target_url: '/', match_type: 'exact', status_code: 301, from_404_id: row.id };
+            this.openRedirects();
+        },
+
+        async delete404(id) {
+            await fetch(`${ProtoXenSeoConfig.restUrl}/404-logs/${id}`, { method: 'DELETE', headers: { 'X-WP-Nonce': ProtoXenSeoConfig.nonce } });
+            this.logs404 = this.logs404.filter(r => r.id !== id);
+        },
+
+        async clear404Logs() {
+            await fetch(`${ProtoXenSeoConfig.restUrl}/404-logs`, { method: 'DELETE', headers: { 'X-WP-Nonce': ProtoXenSeoConfig.nonce } });
+            this.logs404 = [];
+            this.notify('404 logs cleared.', 'success');
+        },
+
+        async openIndexNow() {
+            this.section = 'indexnow';
+            const res = await fetch(`${ProtoXenSeoConfig.restUrl}/indexnow`, { headers: { 'X-WP-Nonce': ProtoXenSeoConfig.nonce } });
+            const data = await res.json();
+            this.indexnow = data;
+        },
+
+        async submitIndexNow() {
+            this.submittingIndexNow = true;
+            try {
+                const res = await fetch(`${ProtoXenSeoConfig.restUrl}/indexnow`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': ProtoXenSeoConfig.nonce },
+                    body: JSON.stringify({ urls: this.indexnowUrls }),
+                });
+                const data = await res.json();
+                if (data.log) this.indexnow.log = data.log;
+                this.notify(data.message || 'Submitted.', data.success ? 'success' : 'error');
+                if (data.success) this.indexnowUrls = '';
+            } finally {
+                this.submittingIndexNow = false;
+            }
+        },
+
+        async regenerateIndexNowKey() {
+            const res = await fetch(`${ProtoXenSeoConfig.restUrl}/indexnow/regenerate`, { method: 'POST', headers: { 'X-WP-Nonce': ProtoXenSeoConfig.nonce } });
+            const data = await res.json();
+            this.indexnow.key = data.key;
+            this.indexnow.key_url = data.key_url;
+            this.notify('IndexNow key regenerated.', 'success');
         },
 
         notify(message, type = 'success') {

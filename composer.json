@@ -1,0 +1,9 @@
+{
+    "name": "protoxentech/protoxen-seo",
+    "description": "Lightweight, modern, and modular WordPress & WooCommerce SEO plugin.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=8.0"
+    }
+}

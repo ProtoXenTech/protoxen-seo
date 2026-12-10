@@ -1,0 +1,71 @@
+<?php
+
+namespace ProtoXen\SEO\Core;
+
+use ProtoXen\SEO\Admin\AdminApp;
+use ProtoXen\SEO\Frontend\Head;
+use ProtoXen\SEO\Frontend\OpenGraph;
+use ProtoXen\SEO\REST\ApiController;
+use ProtoXen\SEO\Schema\Graph;
+use ProtoXen\SEO\Sitemap\Router as SitemapRouter;
+use ProtoXen\SEO\Technical\RobotsAndLlms;
+use ProtoXen\SEO\WooCommerce\ProductSchema;
+use ProtoXen\SEO\WooCommerce\ShopSEO;
+
+defined('ABSPATH') || exit;
+
+/**
+ * Main plugin orchestrator.
+ */
+final class Plugin
+{
+    private static ?self $instance = null;
+    private bool $booted = false;
+
+    public static function instance(): self
+    {
+        if (self::$instance === null) {
+            self::$instance = new self();
+        }
+        return self::$instance;
+    }
+
+    public function boot(): void
+    {
+        if ($this->booted) {
+            return;
+        }
+        $this->booted = true;
+
+        Migrator::register_cli();
+
+        // Core Frontend Head (titles, descriptions, robots, canonical)
+        (new Head())->register();
+
+        if (Options::is_module_active('opengraph')) {
+            (new OpenGraph())->register();
+        }
+
+        if (Options::is_module_active('schema')) {
+            (new Graph())->register();
+        }
+
+        if (Options::is_module_active('woocommerce') && class_exists('WooCommerce')) {
+            (new ShopSEO())->register();
+            if (Options::is_module_active('schema')) {
+                (new ProductSchema())->register();
+            }
+        }
+
+        if (Options::is_module_active('sitemap')) {
+            (new SitemapRouter())->register();
+        }
+
+        (new RobotsAndLlms())->register();
+        (new ApiController())->register();
+
+        if (is_admin()) {
+            (new AdminApp())->register();
+        }
+    }
+}

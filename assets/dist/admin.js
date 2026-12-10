@@ -215,6 +215,16 @@ document.addEventListener('alpine:init', () => {
         displayTitle() {
             return this.title && this.title.trim() !== '' ? this.title : this.fallbackTitle;
         },
+        seoScore() {
+            let score = 0;
+            const t = this.displayTitle();
+            if (t.length >= 25 && t.length <= 60) score++;
+            if (this.description.length >= 70 && this.description.length <= 160) score++;
+            if (this.wordCount >= 300) score++;
+            if (this.hasHeadings) score++;
+            if (this.focus_kw.trim().length > 0 && t.toLowerCase().includes(this.focus_kw.trim().toLowerCase())) score++;
+            return score;
+        },
         previewImage() {
             return this.og_image && this.og_image.trim() !== '' ? this.og_image : this.thumbUrl;
         },

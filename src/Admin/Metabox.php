@@ -113,6 +113,7 @@ final class Metabox
                     <svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
                     <span><?php esc_html_e('Link Suggestions', 'protoxen-seo'); ?></span>
                 </button>
+                <span class="px-score-pill" :class="seoScore() >= 4 ? 'is-good' : 'is-warn'" x-text="`SEO: ${seoScore()}/5`"></span>
             </div>
 
             <!-- Tab 1: SERP & Meta -->
@@ -156,7 +157,13 @@ final class Metabox
                                 </div>
                             </div>
                             <div class="px-serp-body" :class="device === 'mobile' ? 'is-mobile' : ''">
-                                <div class="px-serp-url" x-text="permalink"></div>
+                                <div class="px-serp-site">
+                                    <div class="px-serp-fav" x-text="(siteName || 'S').charAt(0).toUpperCase()"></div>
+                                    <div>
+                                        <div class="px-serp-sitename" x-text="siteName"></div>
+                                        <div class="px-serp-url" x-text="permalink"></div>
+                                    </div>
+                                </div>
                                 <div class="px-serp-title" x-text="displayTitle()"></div>
                                 <div class="px-serp-desc" x-text="description || '<?php echo esc_js(__('Add a meta description to control how this page appears in search results.', 'protoxen-seo')); ?>'"></div>
                             </div>

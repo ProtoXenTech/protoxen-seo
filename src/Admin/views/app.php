@@ -2,11 +2,11 @@
 defined('ABSPATH') || exit;
 ?>
 <div class="px-seo-root px-seo-wrap" x-data="pxSeoApp()" x-init="init()">
-    <!-- Top Header -->
+    <!-- Obsidian Command Topbar -->
     <header class="px-topbar">
         <div class="px-brand">
             <img src="<?php echo esc_url(PROTOXEN_SEO_URL . 'assets/brand/logo-mark.svg'); ?>" alt="ProtoXen SEO" class="px-logo-img" width="34" height="34" />
-            <div>
+            <div class="px-brand-meta">
                 <h1><?php esc_html_e('ProtoXen SEO', 'protoxen-seo'); ?></h1>
                 <span class="px-version" x-text="'v' + version"></span>
             </div>
@@ -24,6 +24,7 @@ defined('ABSPATH') || exit;
                 @click="save()"
                 :disabled="saving || loading"
             >
+                <svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
                 <span x-show="!saving"><?php esc_html_e('Save Changes', 'protoxen-seo'); ?></span>
                 <span x-show="saving" style="display:none;"><?php esc_html_e('Saving...', 'protoxen-seo'); ?></span>
             </button>
@@ -84,115 +85,308 @@ defined('ABSPATH') || exit;
             </button>
         </nav>
 
+        <!-- Skeleton Loader while fetching settings -->
+        <main class="px-main" x-show="loading">
+            <div class="px-skeleton-grid">
+                <div class="px-skeleton-box"></div>
+                <div class="px-skeleton-box"></div>
+                <div class="px-skeleton-box"></div>
+                <div class="px-skeleton-box"></div>
+            </div>
+            <div class="px-skeleton-cards">
+                <div class="px-skeleton-card"></div>
+                <div class="px-skeleton-card"></div>
+                <div class="px-skeleton-card"></div>
+                <div class="px-skeleton-card"></div>
+                <div class="px-skeleton-card"></div>
+                <div class="px-skeleton-card"></div>
+            </div>
+        </main>
+
         <!-- Main Content -->
-        <main class="px-main" x-show="!loading">
+        <main class="px-main" x-show="!loading" style="display:none;">
             <!-- Overview & Modules -->
             <section x-show="section === 'overview' || search.length > 0" class="px-section">
                 <div class="px-stats-grid">
                     <div class="px-stat-card">
-                        <div class="px-stat-label"><?php esc_html_e('Search Visibility', 'protoxen-seo'); ?></div>
-                        <div class="px-stat-val" x-text="health.search_visible ? 'Indexable' : 'Discouraged'"></div>
+                        <div class="px-stat-icon" :class="health.search_visible ? 'is-ok' : 'is-warn'">
+                            <svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </div>
+                        <div>
+                            <div class="px-stat-label"><?php esc_html_e('Search Visibility', 'protoxen-seo'); ?></div>
+                            <div class="px-stat-val">
+                                <span class="px-status-dot" :class="health.search_visible ? 'is-ok' : 'is-warn'"></span>
+                                <span x-text="health.search_visible ? 'Indexable' : 'Discouraged'"></span>
+                            </div>
+                        </div>
                     </div>
                     <div class="px-stat-card">
-                        <div class="px-stat-label"><?php esc_html_e('Published Posts', 'protoxen-seo'); ?></div>
-                        <div class="px-stat-val tabular-nums" x-text="health.published_posts"></div>
+                        <div class="px-stat-icon is-accent">
+                            <svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        </div>
+                        <div>
+                            <div class="px-stat-label"><?php esc_html_e('Published Posts', 'protoxen-seo'); ?></div>
+                            <div class="px-stat-val tabular-nums" x-text="health.published_posts"></div>
+                        </div>
                     </div>
                     <div class="px-stat-card">
-                        <div class="px-stat-label"><?php esc_html_e('Published Pages', 'protoxen-seo'); ?></div>
-                        <div class="px-stat-val tabular-nums" x-text="health.published_pages"></div>
+                        <div class="px-stat-icon">
+                            <svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/></svg>
+                        </div>
+                        <div>
+                            <div class="px-stat-label"><?php esc_html_e('Published Pages', 'protoxen-seo'); ?></div>
+                            <div class="px-stat-val tabular-nums" x-text="health.published_pages"></div>
+                        </div>
                     </div>
                     <div class="px-stat-card" x-show="health.woocommerce">
-                        <div class="px-stat-label"><?php esc_html_e('Published Products', 'protoxen-seo'); ?></div>
-                        <div class="px-stat-val tabular-nums" x-text="health.published_prods"></div>
+                        <div class="px-stat-icon is-accent">
+                            <svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                        </div>
+                        <div>
+                            <div class="px-stat-label"><?php esc_html_e('Published Products', 'protoxen-seo'); ?></div>
+                            <div class="px-stat-val tabular-nums" x-text="health.published_prods"></div>
+                        </div>
                     </div>
                 </div>
 
-                <h2 class="px-section-title"><?php esc_html_e('Core Modules', 'protoxen-seo'); ?></h2>
+                <!-- Live Technical Endpoints Strip -->
+                <div class="px-quick-strip">
+                    <span class="px-quick-label"><?php esc_html_e('Live Discovery Endpoints', 'protoxen-seo'); ?></span>
+                    <div class="px-quick-links">
+                        <a :href="health.sitemap_url" target="_blank" class="px-endpoint-pill">
+                            <span>/sitemap_index.xml</span>
+                            <svg class="px-icon" style="width:12px;height:12px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M7 7h10v10"/></svg>
+                        </a>
+                        <a :href="health.llms_url" target="_blank" class="px-endpoint-pill" x-show="settings.modules.llms_txt">
+                            <span>/llms.txt</span>
+                            <svg class="px-icon" style="width:12px;height:12px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M7 7h10v10"/></svg>
+                        </a>
+                        <a :href="health.robots_url" target="_blank" class="px-endpoint-pill">
+                            <span>/robots.txt</span>
+                            <svg class="px-icon" style="width:12px;height:12px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M7 7h10v10"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="px-section-head">
+                    <h2 class="px-section-title"><?php esc_html_e('Core Modules', 'protoxen-seo'); ?></h2>
+                </div>
                 <div class="px-modules-grid">
-                    <label class="px-module-card">
-                        <div>
-                            <h3><?php esc_html_e('XML Sitemaps', 'protoxen-seo'); ?></h3>
-                            <p><?php esc_html_e('Clean standard XML sitemaps for posts, pages, products, and categories.', 'protoxen-seo'); ?></p>
+                    <!-- Sitemaps -->
+                    <div class="px-module-card" :class="settings.modules.sitemap ? 'is-enabled' : ''">
+                        <div class="px-module-top">
+                            <div class="px-module-head">
+                                <div class="px-mod-icon"><svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+                                <div>
+                                    <h3><?php esc_html_e('XML Sitemaps', 'protoxen-seo'); ?></h3>
+                                    <p><?php esc_html_e('Clean standard XML sitemaps for posts, pages, products, and categories.', 'protoxen-seo'); ?></p>
+                                </div>
+                            </div>
+                            <label class="px-switch"><input type="checkbox" x-model="settings.modules.sitemap" /><span class="px-switch-track"></span></label>
                         </div>
-                        <input type="checkbox" x-model="settings.modules.sitemap" />
-                    </label>
-                    <label class="px-module-card">
-                        <div>
-                            <h3><?php esc_html_e('Schema (JSON-LD)', 'protoxen-seo'); ?></h3>
-                            <p><?php esc_html_e('Structured @graph data for Organization, WebSite, Breadcrumbs, and Articles.', 'protoxen-seo'); ?></p>
+                        <div class="px-module-foot">
+                            <span class="px-mod-state" x-text="settings.modules.sitemap ? 'Active' : 'Disabled'"></span>
+                            <button type="button" class="px-mod-link" @click="section = 'sitemap'"><?php esc_html_e('Configure →', 'protoxen-seo'); ?></button>
                         </div>
-                        <input type="checkbox" x-model="settings.modules.schema" />
-                    </label>
-                    <label class="px-module-card">
-                        <div>
-                            <h3><?php esc_html_e('OpenGraph & X Cards', 'protoxen-seo'); ?></h3>
-                            <p><?php esc_html_e('Social sharing metadata with automatic featured & fallback image resolution.', 'protoxen-seo'); ?></p>
+                    </div>
+
+                    <!-- Schema -->
+                    <div class="px-module-card" :class="settings.modules.schema ? 'is-enabled' : ''">
+                        <div class="px-module-top">
+                            <div class="px-module-head">
+                                <div class="px-mod-icon"><svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m18 16 4-4-4-4M6 8l-4 4 4 4M14.5 4l-5 16"/></svg></div>
+                                <div>
+                                    <h3><?php esc_html_e('Schema (JSON-LD)', 'protoxen-seo'); ?></h3>
+                                    <p><?php esc_html_e('Structured @graph data for Organization, WebSite, Breadcrumbs, and Articles.', 'protoxen-seo'); ?></p>
+                                </div>
+                            </div>
+                            <label class="px-switch"><input type="checkbox" x-model="settings.modules.schema" /><span class="px-switch-track"></span></label>
                         </div>
-                        <input type="checkbox" x-model="settings.modules.opengraph" />
-                    </label>
-                    <label class="px-module-card">
-                        <div>
-                            <h3><?php esc_html_e('WooCommerce SEO', 'protoxen-seo'); ?></h3>
-                            <p><?php esc_html_e('Product/Offer schema, Brand/GTIN fields, and filtered shop URL noindex.', 'protoxen-seo'); ?></p>
+                        <div class="px-module-foot">
+                            <span class="px-mod-state" x-text="settings.modules.schema ? 'Active' : 'Disabled'"></span>
+                            <button type="button" class="px-mod-link" @click="section = 'general'"><?php esc_html_e('Knowledge Graph →', 'protoxen-seo'); ?></button>
                         </div>
-                        <input type="checkbox" x-model="settings.modules.woocommerce" />
-                    </label>
-                    <label class="px-module-card">
-                        <div>
-                            <h3><?php esc_html_e('LLMS.txt', 'protoxen-seo'); ?></h3>
-                            <p><?php esc_html_e('Serve /llms.txt to guide AI search engines to your key pages and categories.', 'protoxen-seo'); ?></p>
+                    </div>
+
+                    <!-- OpenGraph -->
+                    <div class="px-module-card" :class="settings.modules.opengraph ? 'is-enabled' : ''">
+                        <div class="px-module-top">
+                            <div class="px-module-head">
+                                <div class="px-mod-icon"><svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg></div>
+                                <div>
+                                    <h3><?php esc_html_e('OpenGraph & X Cards', 'protoxen-seo'); ?></h3>
+                                    <p><?php esc_html_e('Social sharing metadata with automatic featured & fallback image resolution.', 'protoxen-seo'); ?></p>
+                                </div>
+                            </div>
+                            <label class="px-switch"><input type="checkbox" x-model="settings.modules.opengraph" /><span class="px-switch-track"></span></label>
                         </div>
-                        <input type="checkbox" x-model="settings.modules.llms_txt" />
-                    </label>
-                    <label class="px-module-card">
-                        <div>
-                            <h3><?php esc_html_e('Redirections', 'protoxen-seo'); ?></h3>
-                            <p><?php esc_html_e('301/302/410 URL redirect manager with automatic slug-change protection.', 'protoxen-seo'); ?></p>
+                        <div class="px-module-foot">
+                            <span class="px-mod-state" x-text="settings.modules.opengraph ? 'Active' : 'Disabled'"></span>
+                            <button type="button" class="px-mod-link" @click="section = 'social'"><?php esc_html_e('Configure →', 'protoxen-seo'); ?></button>
                         </div>
-                        <input type="checkbox" x-model="settings.modules.redirects" />
-                    </label>
-                    <label class="px-module-card">
-                        <div>
-                            <h3><?php esc_html_e('404 Monitor', 'protoxen-seo'); ?></h3>
-                            <p><?php esc_html_e('Track broken URLs with bot/asset noise filtering and 1-click redirect creation.', 'protoxen-seo'); ?></p>
+                    </div>
+
+                    <!-- WooCommerce -->
+                    <div class="px-module-card" :class="settings.modules.woocommerce ? 'is-enabled' : ''">
+                        <div class="px-module-top">
+                            <div class="px-module-head">
+                                <div class="px-mod-icon"><svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg></div>
+                                <div>
+                                    <h3><?php esc_html_e('WooCommerce SEO', 'protoxen-seo'); ?></h3>
+                                    <p><?php esc_html_e('Product/Offer schema, Brand/GTIN fields, and filtered shop URL noindex.', 'protoxen-seo'); ?></p>
+                                </div>
+                            </div>
+                            <label class="px-switch"><input type="checkbox" x-model="settings.modules.woocommerce" /><span class="px-switch-track"></span></label>
                         </div>
-                        <input type="checkbox" x-model="settings.modules.monitor_404" />
-                    </label>
-                    <label class="px-module-card">
-                        <div>
-                            <h3><?php esc_html_e('IndexNow', 'protoxen-seo'); ?></h3>
-                            <p><?php esc_html_e('Instantly notify Bing, Yandex, and Naver when posts or products change.', 'protoxen-seo'); ?></p>
+                        <div class="px-module-foot">
+                            <span class="px-mod-state" x-text="settings.modules.woocommerce ? 'Active' : 'Disabled'"></span>
+                            <button type="button" class="px-mod-link" x-show="health.woocommerce" @click="section = 'woocommerce'"><?php esc_html_e('Configure →', 'protoxen-seo'); ?></button>
                         </div>
-                        <input type="checkbox" x-model="settings.modules.indexnow" />
-                    </label>
-                    <label class="px-module-card">
-                        <div>
-                            <h3><?php esc_html_e('Link Assistant', 'protoxen-seo'); ?></h3>
-                            <p><?php esc_html_e('Track internal/external links, detect orphan pages, and suggest internal links.', 'protoxen-seo'); ?></p>
+                    </div>
+
+                    <!-- Redirections -->
+                    <div class="px-module-card" :class="settings.modules.redirects ? 'is-enabled' : ''">
+                        <div class="px-module-top">
+                            <div class="px-module-head">
+                                <div class="px-mod-icon"><svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M18 8L22 12L18 16"/><path d="M2 12H22"/></svg></div>
+                                <div>
+                                    <h3><?php esc_html_e('Redirections', 'protoxen-seo'); ?></h3>
+                                    <p><?php esc_html_e('301/302/410 URL redirect manager with automatic slug-change protection.', 'protoxen-seo'); ?></p>
+                                </div>
+                            </div>
+                            <label class="px-switch"><input type="checkbox" x-model="settings.modules.redirects" /><span class="px-switch-track"></span></label>
                         </div>
-                        <input type="checkbox" x-model="settings.modules.link_assistant" />
-                    </label>
-                    <label class="px-module-card">
-                        <div>
-                            <h3><?php esc_html_e('Image SEO', 'protoxen-seo'); ?></h3>
-                            <p><?php esc_html_e('Dynamically populate missing image alt and title attributes from templates.', 'protoxen-seo'); ?></p>
+                        <div class="px-module-foot">
+                            <span class="px-mod-state" x-text="settings.modules.redirects ? 'Active' : 'Disabled'"></span>
+                            <button type="button" class="px-mod-link" x-show="settings.modules.redirects" @click="openRedirects()"><?php esc_html_e('Manage Rules →', 'protoxen-seo'); ?></button>
                         </div>
-                        <input type="checkbox" x-model="settings.modules.image_seo" />
-                    </label>
-                    <label class="px-module-card">
-                        <div>
-                            <h3><?php esc_html_e('Breadcrumbs', 'protoxen-seo'); ?></h3>
-                            <p><?php esc_html_e('Schema-synced [protoxen_seo_breadcrumbs] shortcode and template helper.', 'protoxen-seo'); ?></p>
+                    </div>
+
+                    <!-- 404 Monitor -->
+                    <div class="px-module-card" :class="settings.modules.monitor_404 ? 'is-enabled' : ''">
+                        <div class="px-module-top">
+                            <div class="px-module-head">
+                                <div class="px-mod-icon"><svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></div>
+                                <div>
+                                    <h3><?php esc_html_e('404 Monitor', 'protoxen-seo'); ?></h3>
+                                    <p><?php esc_html_e('Track broken URLs with bot/asset noise filtering and 1-click redirect creation.', 'protoxen-seo'); ?></p>
+                                </div>
+                            </div>
+                            <label class="px-switch"><input type="checkbox" x-model="settings.modules.monitor_404" /><span class="px-switch-track"></span></label>
                         </div>
-                        <input type="checkbox" x-model="settings.modules.breadcrumbs" />
-                    </label>
-                    <label class="px-module-card">
-                        <div>
-                            <h3><?php esc_html_e('Local SEO', 'protoxen-seo'); ?></h3>
-                            <p><?php esc_html_e('Emit LocalBusiness JSON-LD with street address, geo coordinates, and hours.', 'protoxen-seo'); ?></p>
+                        <div class="px-module-foot">
+                            <span class="px-mod-state" x-text="settings.modules.monitor_404 ? 'Active' : 'Disabled'"></span>
+                            <button type="button" class="px-mod-link" x-show="settings.modules.monitor_404" @click="open404()"><?php esc_html_e('View Logs →', 'protoxen-seo'); ?></button>
                         </div>
-                        <input type="checkbox" x-model="settings.modules.local_seo" />
-                    </label>
+                    </div>
+
+                    <!-- IndexNow -->
+                    <div class="px-module-card" :class="settings.modules.indexnow ? 'is-enabled' : ''">
+                        <div class="px-module-top">
+                            <div class="px-module-head">
+                                <div class="px-mod-icon"><svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+                                <div>
+                                    <h3><?php esc_html_e('IndexNow', 'protoxen-seo'); ?></h3>
+                                    <p><?php esc_html_e('Instantly notify Bing, Yandex, and Naver when posts or products change.', 'protoxen-seo'); ?></p>
+                                </div>
+                            </div>
+                            <label class="px-switch"><input type="checkbox" x-model="settings.modules.indexnow" /><span class="px-switch-track"></span></label>
+                        </div>
+                        <div class="px-module-foot">
+                            <span class="px-mod-state" x-text="settings.modules.indexnow ? 'Active' : 'Disabled'"></span>
+                            <button type="button" class="px-mod-link" x-show="settings.modules.indexnow" @click="openIndexNow()"><?php esc_html_e('Submit URLs →', 'protoxen-seo'); ?></button>
+                        </div>
+                    </div>
+
+                    <!-- Link Assistant -->
+                    <div class="px-module-card" :class="settings.modules.link_assistant ? 'is-enabled' : ''">
+                        <div class="px-module-top">
+                            <div class="px-module-head">
+                                <div class="px-mod-icon"><svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
+                                <div>
+                                    <h3><?php esc_html_e('Link Assistant', 'protoxen-seo'); ?></h3>
+                                    <p><?php esc_html_e('Track internal/external links, detect orphan pages, and suggest internal links.', 'protoxen-seo'); ?></p>
+                                </div>
+                            </div>
+                            <label class="px-switch"><input type="checkbox" x-model="settings.modules.link_assistant" /><span class="px-switch-track"></span></label>
+                        </div>
+                        <div class="px-module-foot">
+                            <span class="px-mod-state" x-text="settings.modules.link_assistant ? 'Active' : 'Disabled'"></span>
+                            <button type="button" class="px-mod-link" x-show="settings.modules.link_assistant" @click="openOrphans()"><?php esc_html_e('Orphan Pages →', 'protoxen-seo'); ?></button>
+                        </div>
+                    </div>
+
+                    <!-- Image SEO -->
+                    <div class="px-module-card" :class="settings.modules.image_seo ? 'is-enabled' : ''">
+                        <div class="px-module-top">
+                            <div class="px-module-head">
+                                <div class="px-mod-icon"><svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></div>
+                                <div>
+                                    <h3><?php esc_html_e('Image SEO', 'protoxen-seo'); ?></h3>
+                                    <p><?php esc_html_e('Dynamically populate missing image alt and title attributes from templates.', 'protoxen-seo'); ?></p>
+                                </div>
+                            </div>
+                            <label class="px-switch"><input type="checkbox" x-model="settings.modules.image_seo" /><span class="px-switch-track"></span></label>
+                        </div>
+                        <div class="px-module-foot">
+                            <span class="px-mod-state" x-text="settings.modules.image_seo ? 'Active' : 'Disabled'"></span>
+                            <button type="button" class="px-mod-link" @click="section = 'general'"><?php esc_html_e('Alt Template →', 'protoxen-seo'); ?></button>
+                        </div>
+                    </div>
+
+                    <!-- LLMS.txt -->
+                    <div class="px-module-card" :class="settings.modules.llms_txt ? 'is-enabled' : ''">
+                        <div class="px-module-top">
+                            <div class="px-module-head">
+                                <div class="px-mod-icon"><svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg></div>
+                                <div>
+                                    <h3><?php esc_html_e('LLMS.txt', 'protoxen-seo'); ?></h3>
+                                    <p><?php esc_html_e('Serve /llms.txt to guide AI search engines to your key pages and categories.', 'protoxen-seo'); ?></p>
+                                </div>
+                            </div>
+                            <label class="px-switch"><input type="checkbox" x-model="settings.modules.llms_txt" /><span class="px-switch-track"></span></label>
+                        </div>
+                        <div class="px-module-foot">
+                            <span class="px-mod-state" x-text="settings.modules.llms_txt ? 'Active' : 'Disabled'"></span>
+                            <a :href="health.llms_url" target="_blank" class="px-mod-link" x-show="settings.modules.llms_txt"><?php esc_html_e('View /llms.txt →', 'protoxen-seo'); ?></a>
+                        </div>
+                    </div>
+
+                    <!-- Breadcrumbs -->
+                    <div class="px-module-card" :class="settings.modules.breadcrumbs ? 'is-enabled' : ''">
+                        <div class="px-module-top">
+                            <div class="px-module-head">
+                                <div class="px-mod-icon"><svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m9 18 6-6-6-6"/></svg></div>
+                                <div>
+                                    <h3><?php esc_html_e('Breadcrumbs', 'protoxen-seo'); ?></h3>
+                                    <p><?php esc_html_e('Schema-synced [protoxen_seo_breadcrumbs] shortcode and template helper.', 'protoxen-seo'); ?></p>
+                                </div>
+                            </div>
+                            <label class="px-switch"><input type="checkbox" x-model="settings.modules.breadcrumbs" /><span class="px-switch-track"></span></label>
+                        </div>
+                        <div class="px-module-foot">
+                            <span class="px-mod-state" x-text="settings.modules.breadcrumbs ? 'Active' : 'Disabled'"></span>
+                            <button type="button" class="px-mod-link" @click="section = 'general'"><?php esc_html_e('Label →', 'protoxen-seo'); ?></button>
+                        </div>
+                    </div>
+
+                    <!-- Local SEO -->
+                    <div class="px-module-card" :class="settings.modules.local_seo ? 'is-enabled' : ''">
+                        <div class="px-module-top">
+                            <div class="px-module-head">
+                                <div class="px-mod-icon"><svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div>
+                                <div>
+                                    <h3><?php esc_html_e('Local SEO', 'protoxen-seo'); ?></h3>
+                                    <p><?php esc_html_e('Emit LocalBusiness JSON-LD with street address, geo coordinates, and hours.', 'protoxen-seo'); ?></p>
+                                </div>
+                            </div>
+                            <label class="px-switch"><input type="checkbox" x-model="settings.modules.local_seo" /><span class="px-switch-track"></span></label>
+                        </div>
+                        <div class="px-module-foot">
+                            <span class="px-mod-state" x-text="settings.modules.local_seo ? 'Active' : 'Disabled'"></span>
+                            <button type="button" class="px-mod-link" @click="section = 'general'"><?php esc_html_e('Address & Geo →', 'protoxen-seo'); ?></button>
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -316,15 +510,15 @@ defined('ABSPATH') || exit;
                 <div class="px-card px-toggles-list" style="margin-top:16px;">
                     <label class="px-toggle-row">
                         <span><?php esc_html_e('Noindex empty category & taxonomy archives', 'protoxen-seo'); ?></span>
-                        <input type="checkbox" x-model="settings.titles.noindex_empty_archives" />
+                        <span class="px-switch"><input type="checkbox" x-model="settings.titles.noindex_empty_archives" /><span class="px-switch-track"></span></span>
                     </label>
                     <label class="px-toggle-row">
                         <span><?php esc_html_e('Noindex internal search results pages', 'protoxen-seo'); ?></span>
-                        <input type="checkbox" x-model="settings.titles.noindex_search" />
+                        <span class="px-switch"><input type="checkbox" x-model="settings.titles.noindex_search" /><span class="px-switch-track"></span></span>
                     </label>
                     <label class="px-toggle-row">
                         <span><?php esc_html_e('Noindex date archives', 'protoxen-seo'); ?></span>
-                        <input type="checkbox" x-model="settings.titles.noindex_date" />
+                        <span class="px-switch"><input type="checkbox" x-model="settings.titles.noindex_date" /><span class="px-switch-track"></span></span>
                     </label>
                 </div>
             </section>
@@ -357,8 +551,8 @@ defined('ABSPATH') || exit;
                 <div class="px-card px-form-grid">
                     <div class="px-field">
                         <label><?php esc_html_e('Sitemap Index URL', 'protoxen-seo'); ?></label>
-                        <div class="px-inline-link">
-                            <a :href="health.sitemap_url" target="_blank" x-text="health.sitemap_url"></a>
+                        <div>
+                            <a :href="health.sitemap_url" target="_blank" class="px-endpoint-pill" x-text="health.sitemap_url"></a>
                         </div>
                     </div>
                     <div class="px-field">
@@ -367,34 +561,7 @@ defined('ABSPATH') || exit;
                     </div>
                     <label class="px-toggle-row px-col-span-2">
                         <span><?php esc_html_e('Include featured <image:image> tags in sitemaps', 'protoxen-seo'); ?></span>
-                        <input type="checkbox" x-model="settings.sitemap.include_images" />
-                    </label>
-                </div>
-            </section>
-
-            <!-- WooCommerce SEO -->
-            <section x-show="(section === 'woocommerce' || search.length > 0) && health.woocommerce" class="px-section" style="display:none;">
-                <h2 class="px-section-title"><?php esc_html_e('WooCommerce SEO & Merchant Schema', 'protoxen-seo'); ?></h2>
-                <div class="px-card px-form-grid">
-                    <div class="px-field">
-                        <label><?php esc_html_e('Default Product Brand Fallback', 'protoxen-seo'); ?></label>
-                        <input type="text" x-model="settings.woocommerce.default_brand" placeholder="Store Brand Name" />
-                    </div>
-                    <div class="px-field">
-                        <label><?php esc_html_e('Return Window (Days, 0 = disabled)', 'protoxen-seo'); ?></label>
-                        <input type="number" min="0" x-model.number="settings.woocommerce.return_policy_days" />
-                    </div>
-                    <div class="px-field">
-                        <label><?php esc_html_e('Return Country (ISO-2)', 'protoxen-seo'); ?></label>
-                        <input type="text" x-model="settings.woocommerce.return_country" placeholder="US, GB, BD..." maxlength="4" />
-                    </div>
-                    <div class="px-field">
-                        <label><?php esc_html_e('Return Policy URL', 'protoxen-seo'); ?></label>
-                        <input type="url" x-model="settings.woocommerce.return_policy_url" placeholder="https://..." />
-                    </div>
-                    <label class="px-toggle-row px-col-span-2">
-                        <span><?php esc_html_e('Include OfferShippingDetails from active WooCommerce Flat-Rate Zones', 'protoxen-seo'); ?></span>
-                        <input type="checkbox" x-model="settings.woocommerce.include_shipping" />
+                        <span class="px-switch"><input type="checkbox" x-model="settings.sitemap.include_images" /><span class="px-switch-track"></span></span>
                     </label>
                 </div>
             </section>
@@ -439,7 +606,12 @@ defined('ABSPATH') || exit;
                 </div>
 
                 <div class="px-card px-table-wrap">
-                    <table class="px-table">
+                    <div class="px-empty-state" x-show="redirects.length === 0">
+                        <div class="px-empty-icon"><svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M18 8L22 12L18 16"/><path d="M2 12H22"/></svg></div>
+                        <h4><?php esc_html_e('No custom redirects yet', 'protoxen-seo'); ?></h4>
+                        <p><?php esc_html_e('Add a source path and destination above to create a 301/302 rule, or convert any 404 log entry with one click.', 'protoxen-seo'); ?></p>
+                    </div>
+                    <table class="px-table" x-show="redirects.length > 0">
                         <thead>
                             <tr>
                                 <th><?php esc_html_e('Source', 'protoxen-seo'); ?></th>
@@ -450,9 +622,6 @@ defined('ABSPATH') || exit;
                             </tr>
                         </thead>
                         <tbody>
-                            <template x-if="redirects.length === 0">
-                                <tr><td colspan="5" class="px-empty"><?php esc_html_e('No redirects configured yet.', 'protoxen-seo'); ?></td></tr>
-                            </template>
                             <template x-for="row in redirects" :key="row.id">
                                 <tr>
                                     <td class="px-mono" x-text="row.source_url"></td>
@@ -472,12 +641,17 @@ defined('ABSPATH') || exit;
 
             <!-- 404 Monitor -->
             <section x-show="section === 'monitor404'" class="px-section" style="display:none;">
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-                    <h2 class="px-section-title" style="margin:0;"><?php esc_html_e('404 Monitor', 'protoxen-seo'); ?></h2>
+                <div class="px-section-head">
+                    <h2 class="px-section-title"><?php esc_html_e('404 Monitor', 'protoxen-seo'); ?></h2>
                     <button type="button" class="px-btn-secondary" @click="clear404Logs()" x-show="logs404.length > 0"><?php esc_html_e('Clear All Logs', 'protoxen-seo'); ?></button>
                 </div>
                 <div class="px-card px-table-wrap">
-                    <table class="px-table">
+                    <div class="px-empty-state" x-show="logs404.length === 0">
+                        <div class="px-empty-icon"><svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+                        <h4><?php esc_html_e('No 404 errors logged', 'protoxen-seo'); ?></h4>
+                        <p><?php esc_html_e('Broken page visits will appear here automatically (static assets and scanner probes are filtered out).', 'protoxen-seo'); ?></p>
+                    </div>
+                    <table class="px-table" x-show="logs404.length > 0">
                         <thead>
                             <tr>
                                 <th><?php esc_html_e('URI', 'protoxen-seo'); ?></th>
@@ -488,9 +662,6 @@ defined('ABSPATH') || exit;
                             </tr>
                         </thead>
                         <tbody>
-                            <template x-if="logs404.length === 0">
-                                <tr><td colspan="5" class="px-empty"><?php esc_html_e('No 404 errors recorded.', 'protoxen-seo'); ?></td></tr>
-                            </template>
                             <template x-for="row in logs404" :key="row.id">
                                 <tr>
                                     <td class="px-mono" x-text="row.uri"></td>
@@ -516,7 +687,7 @@ defined('ABSPATH') || exit;
                         <label><?php esc_html_e('API Key & Verification File', 'protoxen-seo'); ?></label>
                         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
                             <code class="px-code" x-text="indexnow.key"></code>
-                            <a :href="indexnow.key_url" target="_blank" class="px-link-btn" x-text="indexnow.key_url"></a>
+                            <a :href="indexnow.key_url" target="_blank" class="px-endpoint-pill" x-text="indexnow.key_url"></a>
                             <button type="button" class="px-btn-secondary" @click="regenerateIndexNowKey()"><?php esc_html_e('Regenerate Key', 'protoxen-seo'); ?></button>
                         </div>
                     </div>
@@ -533,7 +704,12 @@ defined('ABSPATH') || exit;
                 </div>
 
                 <div class="px-card px-table-wrap">
-                    <table class="px-table">
+                    <div class="px-empty-state" x-show="indexnow.log.length === 0">
+                        <div class="px-empty-icon"><svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+                        <h4><?php esc_html_e('No IndexNow submissions yet', 'protoxen-seo'); ?></h4>
+                        <p><?php esc_html_e('URLs are pinged automatically when you publish or update content, or you can submit URLs manually above.', 'protoxen-seo'); ?></p>
+                    </div>
+                    <table class="px-table" x-show="indexnow.log.length > 0">
                         <thead>
                             <tr>
                                 <th><?php esc_html_e('Time (UTC)', 'protoxen-seo'); ?></th>
@@ -542,9 +718,6 @@ defined('ABSPATH') || exit;
                             </tr>
                         </thead>
                         <tbody>
-                            <template x-if="indexnow.log.length === 0">
-                                <tr><td colspan="3" class="px-empty"><?php esc_html_e('No IndexNow submissions yet.', 'protoxen-seo'); ?></td></tr>
-                            </template>
                             <template x-for="(entry, idx) in indexnow.log" :key="idx">
                                 <tr>
                                     <td class="tabular-nums px-muted" x-text="entry.time"></td>
@@ -562,7 +735,12 @@ defined('ABSPATH') || exit;
                 <h2 class="px-section-title"><?php esc_html_e('Orphan Pages (0 Incoming Internal Links)', 'protoxen-seo'); ?></h2>
                 <p class="px-hint"><?php esc_html_e('Published pages, posts, and products with no incoming internal links tracked yet. Link to these from related content to strengthen crawl equity.', 'protoxen-seo'); ?></p>
                 <div class="px-card px-table-wrap">
-                    <table class="px-table">
+                    <div class="px-empty-state" x-show="orphans.length === 0">
+                        <div class="px-empty-icon"><svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
+                        <h4><?php esc_html_e('No orphan pages detected', 'protoxen-seo'); ?></h4>
+                        <p><?php esc_html_e('All indexed pages have incoming internal links.', 'protoxen-seo'); ?></p>
+                    </div>
+                    <table class="px-table" x-show="orphans.length > 0">
                         <thead>
                             <tr>
                                 <th><?php esc_html_e('Title', 'protoxen-seo'); ?></th>
@@ -572,9 +750,6 @@ defined('ABSPATH') || exit;
                             </tr>
                         </thead>
                         <tbody>
-                            <template x-if="orphans.length === 0">
-                                <tr><td colspan="4" class="px-empty"><?php esc_html_e('No orphan pages found.', 'protoxen-seo'); ?></td></tr>
-                            </template>
                             <template x-for="row in orphans" :key="row.id">
                                 <tr>
                                     <td>
@@ -594,6 +769,33 @@ defined('ABSPATH') || exit;
                 </div>
             </section>
 
+            <!-- WooCommerce SEO -->
+            <section x-show="(section === 'woocommerce' || search.length > 0) && health.woocommerce" class="px-section" style="display:none;">
+                <h2 class="px-section-title"><?php esc_html_e('WooCommerce SEO & Merchant Schema', 'protoxen-seo'); ?></h2>
+                <div class="px-card px-form-grid">
+                    <div class="px-field">
+                        <label><?php esc_html_e('Default Product Brand Fallback', 'protoxen-seo'); ?></label>
+                        <input type="text" x-model="settings.woocommerce.default_brand" placeholder="Store Brand Name" />
+                    </div>
+                    <div class="px-field">
+                        <label><?php esc_html_e('Return Window (Days, 0 = disabled)', 'protoxen-seo'); ?></label>
+                        <input type="number" min="0" x-model.number="settings.woocommerce.return_policy_days" />
+                    </div>
+                    <div class="px-field">
+                        <label><?php esc_html_e('Return Country (ISO-2)', 'protoxen-seo'); ?></label>
+                        <input type="text" x-model="settings.woocommerce.return_country" placeholder="US, GB, BD..." maxlength="4" />
+                    </div>
+                    <div class="px-field">
+                        <label><?php esc_html_e('Return Policy URL', 'protoxen-seo'); ?></label>
+                        <input type="url" x-model="settings.woocommerce.return_policy_url" placeholder="https://..." />
+                    </div>
+                    <label class="px-toggle-row px-col-span-2">
+                        <span><?php esc_html_e('Include OfferShippingDetails from active WooCommerce Flat-Rate Zones', 'protoxen-seo'); ?></span>
+                        <span class="px-switch"><input type="checkbox" x-model="settings.woocommerce.include_shipping" /><span class="px-switch-track"></span></span>
+                    </label>
+                </div>
+            </section>
+
             <!-- Tools & Migration -->
             <section x-show="section === 'tools' || search.length > 0" class="px-section" style="display:none;">
                 <h2 class="px-section-title"><?php esc_html_e('Tools & Rank Math Migration', 'protoxen-seo'); ?></h2>
@@ -601,7 +803,7 @@ defined('ABSPATH') || exit;
                     <div class="px-tool-row">
                         <div>
                             <h3><?php esc_html_e('Import Rank Math SEO Metadata', 'protoxen-seo'); ?></h3>
-                            <p><?php esc_html_e('Safely copies SEO titles, descriptions, canonicals, focus keywords, and robots directives from Rank Math to ProtoXen SEO.', 'protoxen-seo'); ?></p>
+                            <p><?php esc_html_e('Safely copies SEO titles, descriptions, canonicals, focus keywords, redirects, 404 logs, and robots directives from Rank Math to ProtoXen SEO.', 'protoxen-seo'); ?></p>
                         </div>
                         <button type="button" class="px-btn-secondary" @click="migrate()" :disabled="migrating">
                             <span x-show="!migrating"><?php esc_html_e('Run Migration', 'protoxen-seo'); ?></span>

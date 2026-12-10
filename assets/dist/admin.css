@@ -74,9 +74,10 @@
     color: #a1a1aa; transition: border-color 150ms ease, background 150ms ease;
 }
 .px-search-box:focus-within { background: rgba(255, 255, 255, 0.12); border-color: var(--px-cyan); color: #fafafa; }
-.px-search-box input {
-    border: none; background: transparent; padding: 7px 0; font-size: 13px; width: 200px;
-    outline: none; box-shadow: none; color: #fafafa;
+.px-seo-root .px-search-box input[type="search"] {
+    border: none !important; background: transparent !important; padding: 7px 0 !important;
+    font-size: 13px; width: 200px; min-height: 0 !important;
+    outline: none !important; box-shadow: none !important; color: #fafafa !important;
 }
 .px-search-box input::placeholder { color: #a1a1aa; }
 
@@ -237,13 +238,51 @@
 
 .px-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
 .px-field label { font-size: 12.5px; font-weight: 500; color: var(--px-text-soft); }
-.px-field input[type="text"], .px-field input[type="url"], .px-field input[type="number"], .px-field select, .px-field textarea {
-    width: 100%; border: 1px solid var(--px-border); border-radius: 8px; padding: 8px 11px;
-    font-size: 13px; background: #fafafa; color: var(--px-text);
+.px-seo-root .px-field input[type="text"],
+.px-seo-root .px-field input[type="url"],
+.px-seo-root .px-field input[type="number"],
+.px-seo-root .px-field input[type="email"],
+.px-seo-root .px-field textarea {
+    width: 100%;
+    min-height: 38px;
+    margin: 0;
+    border: 1px solid var(--px-border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    line-height: 1.45;
+    background: #fafafa;
+    color: var(--px-text);
+    box-shadow: none;
     transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
-.px-field input:focus, .px-field select:focus, .px-field textarea:focus {
-    outline: none; background: #fff; border-color: var(--px-accent);
+.px-seo-root .px-field textarea {
+    min-height: 76px;
+    resize: vertical;
+}
+.px-seo-root .px-field input[type="text"]::placeholder,
+.px-seo-root .px-field input[type="url"]::placeholder,
+.px-seo-root .px-field input[type="number"]::placeholder,
+.px-seo-root .px-field input[type="email"]::placeholder,
+.px-seo-root .px-field textarea::placeholder {
+    color: #a1a1aa;
+}
+.px-seo-root .px-field input[type="text"]:hover,
+.px-seo-root .px-field input[type="url"]:hover,
+.px-seo-root .px-field input[type="number"]:hover,
+.px-seo-root .px-field input[type="email"]:hover,
+.px-seo-root .px-field textarea:hover {
+    background: #ffffff;
+    border-color: #d4d4d8;
+}
+.px-seo-root .px-field input[type="text"]:focus,
+.px-seo-root .px-field input[type="url"]:focus,
+.px-seo-root .px-field input[type="number"]:focus,
+.px-seo-root .px-field input[type="email"]:focus,
+.px-seo-root .px-field textarea:focus {
+    outline: none;
+    background: #ffffff;
+    border-color: var(--px-accent);
     box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
 }
 .px-field-head { display: flex; align-items: center; justify-content: space-between; }
@@ -337,16 +376,23 @@
 .px-social-desc { font-size: 12px; color: var(--px-muted); }
 
 .px-checkbox-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.px-check-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--px-border); border-radius: 8px; font-size: 12px; cursor: pointer; background: #fafafa; }
+.px-check-pill {
+    display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; min-height: 38px;
+    border: 1px solid var(--px-border); border-radius: 8px; font-size: 13px; font-weight: 400;
+    cursor: pointer; background: #fafafa; color: var(--px-text);
+    transition: border-color 150ms ease, background-color 150ms ease;
+}
+.px-check-pill:hover { background: #ffffff; border-color: #d4d4d8; }
+.px-check-pill input[type="checkbox"] { margin: 0; accent-color: var(--px-accent); width: 15px; height: 15px; }
 .px-suggestions-list { display: flex; flex-direction: column; gap: 10px; }
 .px-suggestion-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--px-border); border-radius: 8px; background: #fafafa; }
 
 /* Custom Dropdown */
 .px-dropdown { position: relative; width: 100%; }
 .px-dropdown-trigger {
-    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 8px 11px; border: 1px solid var(--px-border); border-radius: 8px;
-    background: #fafafa; color: var(--px-text); font-size: 13px; font-weight: 400;
+    width: 100%; min-height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 12px; border: 1px solid var(--px-border); border-radius: 8px;
+    background: #fafafa; color: var(--px-text); font-size: 13px; font-weight: 400; line-height: 1.45;
     cursor: pointer; text-align: left;
     transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }

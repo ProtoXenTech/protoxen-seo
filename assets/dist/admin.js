@@ -7,13 +7,14 @@ document.addEventListener('alpine:init', () => {
         migrating: false,
         version: (window.ProtoXenSeoConfig && window.ProtoXenSeoConfig.version) || '1.0.0',
         settings: {
-            modules: { sitemap: true, schema: true, opengraph: true, woocommerce: true, llms_txt: true, redirects: true, monitor_404: true, indexnow: true },
+            modules: { sitemap: true, schema: true, opengraph: true, woocommerce: true, llms_txt: true, redirects: true, monitor_404: true, indexnow: true, link_assistant: true, image_seo: true, breadcrumbs: true, local_seo: false },
             general: {},
             titles: {},
             social: {},
             sitemap: {},
             woocommerce: {},
         },
+        orphans: [],
         redirects: [],
         redirectForm: { id: 0, source_url: '', target_url: '', match_type: 'exact', status_code: 301, from_404_id: 0 },
         logs404: [],
@@ -196,6 +197,13 @@ document.addEventListener('alpine:init', () => {
             this.notify('IndexNow key regenerated.', 'success');
         },
 
+        async openOrphans() {
+            this.section = 'orphans';
+            const res = await fetch(`${ProtoXenSeoConfig.restUrl}/links/orphans`, { headers: { 'X-WP-Nonce': ProtoXenSeoConfig.nonce } });
+            const data = await res.json();
+            this.orphans = data.items || [];
+        },
+
         notify(message, type = 'success') {
             this.toast = { show: true, type, message };
             setTimeout(() => { this.toast.show = false; }, 3200);
@@ -209,6 +217,26 @@ document.addEventListener('alpine:init', () => {
         },
         previewImage() {
             return this.og_image && this.og_image.trim() !== '' ? this.og_image : this.thumbUrl;
+        },
+        async loadSuggestions() {
+            this.tab = 'links';
+            if (this.suggestions.length > 0 || !this.postId) return;
+            this.loadingLinks = true;
+            try {
+                const res = await fetch(`${ProtoXenSeoConfig.restUrl}/links/suggestions?post_id=${this.postId}`, {
+                    headers: { 'X-WP-Nonce': ProtoXenSeoConfig.nonce },
+                });
+                const data = await res.json();
+                this.suggestions = data.items || [];
+            } finally {
+                this.loadingLinks = false;
+            }
+        },
+        copyUrl(url, btn) {
+            navigator.clipboard.writeText(url);
+            const orig = btn.textContent;
+            btn.textContent = 'Copied';
+            setTimeout(() => { btn.textContent = orig; }, 1500);
         },
     }));
 });

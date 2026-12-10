@@ -3,6 +3,9 @@
 namespace ProtoXen\SEO\Core;
 
 use ProtoXen\SEO\Admin\AdminApp;
+use ProtoXen\SEO\Content\ImageSeo;
+use ProtoXen\SEO\Content\LinkAssistant;
+use ProtoXen\SEO\Frontend\Breadcrumbs;
 use ProtoXen\SEO\Frontend\Head;
 use ProtoXen\SEO\Frontend\OpenGraph;
 use ProtoXen\SEO\IndexNow\Client as IndexNowClient;
@@ -53,6 +56,18 @@ final class Plugin
 
         if (Options::is_module_active('indexnow')) {
             (new IndexNowClient())->register();
+        }
+
+        if (Options::is_module_active('link_assistant')) {
+            (new LinkAssistant())->register();
+        }
+
+        if (Options::is_module_active('image_seo')) {
+            (new ImageSeo())->register();
+        }
+
+        if (Options::is_module_active('breadcrumbs')) {
+            (new Breadcrumbs())->register();
         }
 
         // Core Frontend Head (titles, descriptions, robots, canonical)

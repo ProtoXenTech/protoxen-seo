@@ -2,6 +2,7 @@
 
 namespace ProtoXen\SEO\REST;
 
+use ProtoXen\SEO\Content\LinkAssistant;
 use ProtoXen\SEO\Core\Migrator;
 use ProtoXen\SEO\Core\Options;
 use ProtoXen\SEO\IndexNow\Client as IndexNowClient;
@@ -108,6 +109,19 @@ final class ApiController
             'methods'             => 'POST',
             'callback'            => [$this, 'regenerate_indexnow_key'],
             'permission_callback' => [$this, 'can_manage'],
+        ]);
+
+        // Link Assistant & Orphans
+        register_rest_route(self::NAMESPACE, '/links/orphans', [
+            'methods'             => 'GET',
+            'callback'            => [$this, 'get_orphan_pages'],
+            'permission_callback' => [$this, 'can_manage'],
+        ]);
+
+        register_rest_route(self::NAMESPACE, '/links/suggestions', [
+            'methods'             => 'GET',
+            'callback'            => [$this, 'get_link_suggestions'],
+            'permission_callback' => static fn(): bool => current_user_can('edit_posts'),
         ]);
     }
 
@@ -259,6 +273,21 @@ final class ApiController
         return rest_ensure_response([
             'key'     => $key,
             'key_url' => home_url('/' . $key . '.txt'),
+        ]);
+    }
+
+    public function get_orphan_pages(): \WP_REST_Response
+    {
+        return rest_ensure_response([
+            'items' => LinkAssistant::get_orphan_pages(100),
+        ]);
+    }
+
+    public function get_link_suggestions(\WP_REST_Request $request): \WP_REST_Response
+    {
+        $post_id = (int) $request->get_param('post_id');
+        return rest_ensure_response([
+            'items' => $post_id > 0 ? LinkAssistant::suggest_links($post_id) : [],
         ]);
     }
 

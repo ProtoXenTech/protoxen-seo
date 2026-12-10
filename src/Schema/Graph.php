@@ -99,6 +99,25 @@ final class Graph
             if ($post instanceof \WP_Post) {
                 $schema_type = (string) Meta::get_post($post->ID, 'schema_type', 'Article');
                 if (in_array($schema_type, ['Article', 'BlogPosting', 'NewsArticle'], true)) {
+                    $author_id   = (int) $post->post_author;
+                    $author_node = [
+                        '@type' => 'Person',
+                        'name'  => get_the_author_meta('display_name', $author_id),
+                        'url'   => get_author_posts_url($author_id),
+                    ];
+                    $job_title = (string) get_user_meta($author_id, 'protoxen_seo_job_title', true);
+                    if ($job_title !== '') {
+                        $author_node['jobTitle'] = $job_title;
+                    }
+                    $creds = (string) get_user_meta($author_id, 'protoxen_seo_credentials', true);
+                    if ($creds !== '') {
+                        $author_node['knowsAbout'] = array_values(array_filter(array_map('trim', explode(',', $creds))));
+                    }
+                    $same_as = (string) get_user_meta($author_id, 'protoxen_seo_same_as', true);
+                    if ($same_as !== '') {
+                        $author_node['sameAs'] = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $same_as) ?: [])));
+                    }
+
                     $article = [
                         '@type'            => $schema_type,
                         '@id'              => $canonical . '#article',
@@ -107,10 +126,7 @@ final class Graph
                         'dateModified'     => get_the_modified_date('c', $post),
                         'mainEntityOfPage' => ['@id' => $webpage['@id']],
                         'publisher'        => ['@id' => $org_node['@id']],
-                        'author'           => [
-                            '@type' => 'Person',
-                            'name'  => get_the_author_meta('display_name', (int) $post->post_author),
-                        ],
+                        'author'           => $author_node,
                     ];
                     if (has_post_thumbnail($post->ID)) {
                         $img = wp_get_attachment_image_url((int) get_post_thumbnail_id($post->ID), 'full');
@@ -147,7 +163,71 @@ final class Graph
             }
         }
 
+        // 7. LocalBusiness schema when Local SEO module is active
+        if (Options::is_module_active('local_seo')) {
+            $local = $this->build_local_business($site_url, $site_name, $org_node);
+            if (!empty($local)) {
+                $graph['local_business'] = $local;
+            }
+        }
+
         return $graph;
+    }
+
+    /**
+     * @param array<string, mixed> $org_node
+     * @return array<string, mixed>
+     */
+    private function build_local_business(string $site_url, string $site_name, array $org_node): array
+    {
+        $type   = (string) Options::get('general', 'local_business_type', 'Store');
+        $street = (string) Options::get('general', 'local_street', '');
+        $postal = (string) Options::get('general', 'local_postal_code', '');
+        $city   = (string) Options::get('general', 'org_locality', '');
+        $country= (string) Options::get('general', 'org_country', '');
+
+        $node = [
+            '@type'      => $type ?: 'LocalBusiness',
+            '@id'        => $site_url . '#localbusiness',
+            'name'       => $site_name,
+            'url'        => $site_url,
+            'parentOrganization' => ['@id' => $org_node['@id']],
+        ];
+
+        $phone = (string) Options::get('general', 'org_phone', '');
+        if ($phone !== '') {
+            $node['telephone'] = $phone;
+        }
+        if ($street !== '' || $city !== '' || $country !== '') {
+            $node['address'] = array_filter([
+                '@type'           => 'PostalAddress',
+                'streetAddress'   => $street,
+                'addressLocality' => $city,
+                'postalCode'      => $postal,
+                'addressCountry'  => $country,
+            ]);
+        }
+
+        $lat = (string) Options::get('general', 'local_lat', '');
+        $lng = (string) Options::get('general', 'local_lng', '');
+        if ($lat !== '' && $lng !== '') {
+            $node['geo'] = [
+                '@type'     => 'GeoCoordinates',
+                'latitude'  => (float) $lat,
+                'longitude' => (float) $lng,
+            ];
+        }
+
+        $price = (string) Options::get('general', 'local_price_range', '');
+        if ($price !== '') {
+            $node['priceRange'] = $price;
+        }
+        $hours = (string) Options::get('general', 'local_opening_hours', '');
+        if ($hours !== '') {
+            $node['openingHours'] = $hours;
+        }
+
+        return $node;
     }
 
     /**

@@ -9,7 +9,7 @@ defined('ABSPATH') || exit;
  */
 final class Installer
 {
-    public const DB_VERSION = '1.1.0';
+    public const DB_VERSION = '1.2.0';
 
     public static function maybe_upgrade(): void
     {
@@ -31,6 +31,7 @@ final class Installer
         $charset_collate = $wpdb->get_charset_collate();
         $redirects_table = $wpdb->prefix . 'protoxen_seo_redirects';
         $logs_table      = $wpdb->prefix . 'protoxen_seo_404_logs';
+        $links_table     = $wpdb->prefix . 'protoxen_seo_links';
 
         $sql_redirects = "CREATE TABLE {$redirects_table} (
             id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -60,7 +61,21 @@ final class Installer
             KEY last_accessed (last_accessed)
         ) {$charset_collate};";
 
+        $sql_links = "CREATE TABLE {$links_table} (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            post_id bigint(20) unsigned NOT NULL,
+            target_post_id bigint(20) unsigned NOT NULL DEFAULT 0,
+            url varchar(500) NOT NULL,
+            type varchar(20) NOT NULL DEFAULT 'internal',
+            created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY  (id),
+            KEY post_id (post_id),
+            KEY target_post_id (target_post_id),
+            KEY type (type)
+        ) {$charset_collate};";
+
         dbDelta($sql_redirects);
         dbDelta($sql_logs);
+        dbDelta($sql_links);
     }
 }

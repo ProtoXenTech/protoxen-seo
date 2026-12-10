@@ -50,6 +50,10 @@ final class Metabox
         $og_desc       = (string) Meta::get_post($post->ID, 'og_description', '');
         $og_image      = (string) Meta::get_post($post->ID, 'og_image', '');
         $schema_type   = (string) Meta::get_post($post->ID, 'schema_type', '');
+        $cornerstone   = (bool) Meta::get_post($post->ID, 'cornerstone', false);
+        $plain_content = trim(preg_replace('/\s+/', ' ', wp_strip_all_tags((string) $post->post_content)) ?? '');
+        $word_count    = $plain_content !== '' ? str_word_count($plain_content) : 0;
+        $has_headings  = (bool) preg_match('/<h[2-4]\b/i', (string) $post->post_content);
 
         $permalink     = get_permalink($post) ?: home_url('/');
         $site_name     = (string) get_bloginfo('name');
@@ -72,6 +76,12 @@ final class Metabox
             'og_description'=> $og_desc,
             'og_image'      => $og_image,
             'schema_type'   => $schema_type,
+            'cornerstone'   => $cornerstone,
+            'wordCount'     => $word_count,
+            'hasHeadings'   => $has_headings,
+            'postId'        => $post->ID,
+            'suggestions'   => [],
+            'loadingLinks'  => false,
             'fallbackTitle' => $fallback_title,
             'permalink'     => $permalink,
             'siteName'      => $site_name,
@@ -95,6 +105,10 @@ final class Metabox
                 <button type="button" @click="tab = 'advanced'" :class="tab === 'advanced' ? 'is-active' : ''" class="px-seo-tab">
                     <svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
                     <span><?php esc_html_e('Robots & Schema', 'protoxen-seo'); ?></span>
+                </button>
+                <button type="button" @click="loadSuggestions()" :class="tab === 'links' ? 'is-active' : ''" class="px-seo-tab">
+                    <svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    <span><?php esc_html_e('Link Suggestions', 'protoxen-seo'); ?></span>
                 </button>
             </div>
 
@@ -153,6 +167,14 @@ final class Metabox
                             <div class="px-check-item" :class="description.length >= 70 && description.length <= 160 ? 'is-pass' : 'is-warn'">
                                 <span class="px-dot"></span>
                                 <span x-text="description.length === 0 ? '<?php echo esc_js(__('Meta description is empty (auto-excerpt will be used)', 'protoxen-seo')); ?>' : (description.length <= 160 ? '<?php echo esc_js(__('Meta description length looks good', 'protoxen-seo')); ?>' : '<?php echo esc_js(__('Meta description exceeds 160 chars', 'protoxen-seo')); ?>')"></span>
+                            </div>
+                            <div class="px-check-item" :class="wordCount >= 300 ? 'is-pass' : 'is-warn'">
+                                <span class="px-dot"></span>
+                                <span x-text="`Content length: ${wordCount} words`"></span>
+                            </div>
+                            <div class="px-check-item" :class="hasHeadings ? 'is-pass' : 'is-warn'">
+                                <span class="px-dot"></span>
+                                <span x-text="hasHeadings ? '<?php echo esc_js(__('Subheadings (H2-H4) detected for readability', 'protoxen-seo')); ?>' : '<?php echo esc_js(__('Consider adding H2/H3 subheadings for readability', 'protoxen-seo')); ?>'"></span>
                             </div>
                             <template x-if="focus_kw.trim().length > 0">
                                 <div class="px-check-item" :class="displayTitle().toLowerCase().includes(focus_kw.trim().toLowerCase()) ? 'is-pass' : 'is-warn'">
@@ -234,7 +256,33 @@ final class Metabox
                                 <option value="WebPage">WebPage</option>
                             </select>
                         </div>
+                        <div class="px-field">
+                            <label><?php esc_html_e('Content Priority', 'protoxen-seo'); ?></label>
+                            <label class="px-check-pill">
+                                <input type="checkbox" name="protoxen_seo[cornerstone]" value="1" x-model="cornerstone" />
+                                <span><?php esc_html_e('Mark as Cornerstone / Pillar Content', 'protoxen-seo'); ?></span>
+                            </label>
+                        </div>
                     </div>
+                </div>
+            </div>
+
+            <!-- Tab 4: Link Suggestions -->
+            <div x-show="tab === 'links'" class="px-seo-panel" style="display:none;">
+                <p class="px-hint" style="margin-top:0;"><?php esc_html_e('Suggested internal pages & products to link to from this content:', 'protoxen-seo'); ?></p>
+                <div x-show="loadingLinks" class="px-muted"><?php esc_html_e('Scanning related content...', 'protoxen-seo'); ?></div>
+                <div x-show="!loadingLinks && suggestions.length === 0" class="px-muted"><?php esc_html_e('No strong keyword matches found yet. Add a title or focus keyword to get suggestions.', 'protoxen-seo'); ?></div>
+                <div class="px-suggestions-list" x-show="!loadingLinks && suggestions.length > 0">
+                    <template x-for="item in suggestions" :key="item.id">
+                        <div class="px-suggestion-row">
+                            <div>
+                                <strong x-text="item.title"></strong>
+                                <span class="px-badge" x-text="item.post_type" style="margin-left:6px;"></span>
+                                <div class="px-mono px-muted" x-text="item.url"></div>
+                            </div>
+                            <button type="button" class="px-btn-secondary" @click="copyUrl(item.url, $event.currentTarget)"><?php esc_html_e('Copy URL', 'protoxen-seo'); ?></button>
+                        </div>
+                    </template>
                 </div>
             </div>
         </div>
@@ -266,6 +314,7 @@ final class Metabox
         Meta::set_post($post_id, 'og_description', sanitize_textarea_field((string) ($data['og_description'] ?? '')));
         Meta::set_post($post_id, 'og_image', esc_url_raw((string) ($data['og_image'] ?? '')));
         Meta::set_post($post_id, 'schema_type', sanitize_text_field((string) ($data['schema_type'] ?? '')));
+        Meta::set_post($post_id, 'cornerstone', !empty($data['cornerstone']) ? '1' : '');
 
         $allowed_robots = ['noindex', 'nofollow', 'noarchive'];
         $robots = [];

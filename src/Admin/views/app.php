@@ -72,6 +72,10 @@ defined('ABSPATH') || exit;
                 <svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
                 <span><?php esc_html_e('IndexNow', 'protoxen-seo'); ?></span>
             </button>
+            <button type="button" @click="openOrphans()" :class="section === 'orphans' ? 'is-active' : ''" class="px-nav-item" x-show="settings.modules.link_assistant">
+                <svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                <span><?php esc_html_e('Links & Orphans', 'protoxen-seo'); ?></span>
+            </button>
             <button type="button" @click="section = 'woocommerce'" :class="section === 'woocommerce' ? 'is-active' : ''" class="px-nav-item" x-show="health.woocommerce">
                 <svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
                 <span><?php esc_html_e('WooCommerce SEO', 'protoxen-seo'); ?></span>
@@ -163,6 +167,34 @@ defined('ABSPATH') || exit;
                         </div>
                         <input type="checkbox" x-model="settings.modules.indexnow" />
                     </label>
+                    <label class="px-module-card">
+                        <div>
+                            <h3><?php esc_html_e('Link Assistant', 'protoxen-seo'); ?></h3>
+                            <p><?php esc_html_e('Track internal/external links, detect orphan pages, and suggest internal links.', 'protoxen-seo'); ?></p>
+                        </div>
+                        <input type="checkbox" x-model="settings.modules.link_assistant" />
+                    </label>
+                    <label class="px-module-card">
+                        <div>
+                            <h3><?php esc_html_e('Image SEO', 'protoxen-seo'); ?></h3>
+                            <p><?php esc_html_e('Dynamically populate missing image alt and title attributes from templates.', 'protoxen-seo'); ?></p>
+                        </div>
+                        <input type="checkbox" x-model="settings.modules.image_seo" />
+                    </label>
+                    <label class="px-module-card">
+                        <div>
+                            <h3><?php esc_html_e('Breadcrumbs', 'protoxen-seo'); ?></h3>
+                            <p><?php esc_html_e('Schema-synced [protoxen_seo_breadcrumbs] shortcode and template helper.', 'protoxen-seo'); ?></p>
+                        </div>
+                        <input type="checkbox" x-model="settings.modules.breadcrumbs" />
+                    </label>
+                    <label class="px-module-card">
+                        <div>
+                            <h3><?php esc_html_e('Local SEO', 'protoxen-seo'); ?></h3>
+                            <p><?php esc_html_e('Emit LocalBusiness JSON-LD with street address, geo coordinates, and hours.', 'protoxen-seo'); ?></p>
+                        </div>
+                        <input type="checkbox" x-model="settings.modules.local_seo" />
+                    </label>
                 </div>
             </section>
 
@@ -213,6 +245,42 @@ defined('ABSPATH') || exit;
                         <label><?php esc_html_e('llms.txt Summary Intro', 'protoxen-seo'); ?></label>
                         <textarea rows="2" x-model="settings.general.llms_txt_intro" placeholder="Brief summary of your site for AI crawlers..."></textarea>
                     </div>
+                    <div class="px-field" x-show="settings.modules.image_seo">
+                        <label><?php esc_html_e('Image Alt Fallback Template', 'protoxen-seo'); ?></label>
+                        <input type="text" x-model="settings.general.image_alt_template" placeholder="%title%" />
+                    </div>
+                    <div class="px-field" x-show="settings.modules.breadcrumbs">
+                        <label><?php esc_html_e('Breadcrumb Home Label', 'protoxen-seo'); ?></label>
+                        <input type="text" x-model="settings.general.breadcrumb_home" placeholder="Home" />
+                    </div>
+                    <template x-if="settings.modules.local_seo">
+                        <div class="px-form-grid px-col-span-2" style="padding-top:12px;border-top:1px solid var(--px-border);">
+                            <div class="px-field">
+                                <label><?php esc_html_e('Local Business Type', 'protoxen-seo'); ?></label>
+                                <input type="text" x-model="settings.general.local_business_type" placeholder="Store, LocalBusiness, BabyStore..." />
+                            </div>
+                            <div class="px-field">
+                                <label><?php esc_html_e('Street Address', 'protoxen-seo'); ?></label>
+                                <input type="text" x-model="settings.general.local_street" />
+                            </div>
+                            <div class="px-field">
+                                <label><?php esc_html_e('Postal Code', 'protoxen-seo'); ?></label>
+                                <input type="text" x-model="settings.general.local_postal_code" />
+                            </div>
+                            <div class="px-field">
+                                <label><?php esc_html_e('Opening Hours (Schema format)', 'protoxen-seo'); ?></label>
+                                <input type="text" x-model="settings.general.local_opening_hours" placeholder="Mo-Sa 10:00-20:00" />
+                            </div>
+                            <div class="px-field">
+                                <label><?php esc_html_e('Latitude', 'protoxen-seo'); ?></label>
+                                <input type="text" x-model="settings.general.local_lat" />
+                            </div>
+                            <div class="px-field">
+                                <label><?php esc_html_e('Longitude', 'protoxen-seo'); ?></label>
+                                <input type="text" x-model="settings.general.local_lng" />
+                            </div>
+                        </div>
+                    </template>
                 </div>
             </section>
 
@@ -484,6 +552,43 @@ defined('ABSPATH') || exit;
                                     <td class="tabular-nums px-muted" x-text="entry.time"></td>
                                     <td class="px-mono" x-text="(entry.urls || []).join(', ')"></td>
                                     <td><span class="px-badge" x-text="entry.message"></span></td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Links & Orphans -->
+            <section x-show="section === 'orphans'" class="px-section" style="display:none;">
+                <h2 class="px-section-title"><?php esc_html_e('Orphan Pages (0 Incoming Internal Links)', 'protoxen-seo'); ?></h2>
+                <p class="px-hint"><?php esc_html_e('Published pages, posts, and products with no incoming internal links tracked yet. Link to these from related content to strengthen crawl equity.', 'protoxen-seo'); ?></p>
+                <div class="px-card px-table-wrap">
+                    <table class="px-table">
+                        <thead>
+                            <tr>
+                                <th><?php esc_html_e('Title', 'protoxen-seo'); ?></th>
+                                <th><?php esc_html_e('Type', 'protoxen-seo'); ?></th>
+                                <th><?php esc_html_e('Outbound', 'protoxen-seo'); ?></th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-if="orphans.length === 0">
+                                <tr><td colspan="4" class="px-empty"><?php esc_html_e('No orphan pages found.', 'protoxen-seo'); ?></td></tr>
+                            </template>
+                            <template x-for="row in orphans" :key="row.id">
+                                <tr>
+                                    <td>
+                                        <span x-text="row.title"></span>
+                                        <span class="px-badge" x-show="row.cornerstone" style="margin-left:6px;">Pillar</span>
+                                    </td>
+                                    <td><span class="px-badge" x-text="row.post_type"></span></td>
+                                    <td class="tabular-nums" x-text="row.outbound"></td>
+                                    <td class="px-actions-cell">
+                                        <a :href="row.edit_url" class="px-link-btn"><?php esc_html_e('Edit', 'protoxen-seo'); ?></a>
+                                        <a :href="row.url" target="_blank" class="px-link-btn"><?php esc_html_e('View', 'protoxen-seo'); ?></a>
+                                    </td>
                                 </tr>
                             </template>
                         </tbody>

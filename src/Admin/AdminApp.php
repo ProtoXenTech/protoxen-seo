@@ -2,6 +2,7 @@
 
 namespace ProtoXen\SEO\Admin;
 
+use ProtoXen\SEO\Content\LinkAssistant;
 use ProtoXen\SEO\Core\Meta;
 
 defined('ABSPATH') || exit;
@@ -18,6 +19,7 @@ final class AdminApp
 
         (new Metabox())->register();
         (new TermMetabox())->register();
+        (new UserProfile())->register();
 
         // Add SEO status column to Posts, Pages, and Products.
         foreach (['post', 'page', 'product'] as $pt) {
@@ -89,14 +91,27 @@ final class AdminApp
      */
     public function add_seo_column(array $columns): array
     {
-        $columns['protoxen_seo'] = __('SEO', 'protoxen-seo');
+        $columns['protoxen_seo']       = __('SEO', 'protoxen-seo');
+        $columns['protoxen_seo_links'] = __('Links', 'protoxen-seo');
         return $columns;
     }
 
     public function render_seo_column(string $column, int $post_id): void
     {
+        if ($column === 'protoxen_seo_links') {
+            $counts = get_post_meta($post_id, 'protoxen_seo_link_counts', true);
+            $out    = is_array($counts) ? (int) ($counts['internal'] ?? 0) : 0;
+            $in     = LinkAssistant::get_incoming_count($post_id);
+            printf('<span style="font-variant-numeric:tabular-nums;font-size:12px;color:#52525b;" title="Incoming / Outbound Internal">%d in · %d out</span>', $in, $out);
+            return;
+        }
+
         if ($column !== 'protoxen_seo') {
             return;
+        }
+
+        if ((bool) Meta::get_post($post_id, 'cornerstone', false)) {
+            echo '<span style="display:inline-block;margin-right:4px;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:600;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;">Pillar</span>';
         }
 
         $robots = (array) Meta::get_post($post_id, 'robots', []);

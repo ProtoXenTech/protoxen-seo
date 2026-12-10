@@ -1,3 +1,5 @@
+![ProtoXen SEO Banner](assets/brand/banner-1544x500.png)
+
 # ProtoXen SEO
 
 Lightweight, modern, and modular WordPress & WooCommerce SEO plugin with zero bloat.

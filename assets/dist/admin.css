@@ -4,8 +4,8 @@
     --px-border: #e4e4e7;
     --px-text: #18181b;
     --px-muted: #71717a;
-    --px-accent: #18181b;
-    --px-accent-hover: #27272a;
+    --px-accent: #4F46E5;
+    --px-accent-hover: #4338CA;
     --px-ok: #15803d;
     --px-warn: #b45309;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -25,11 +25,9 @@
 .px-brand { display: flex; align-items: center; gap: 12px; }
 .px-brand h1 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
 .px-version { font-size: 11px; color: var(--px-muted); font-variant-numeric: tabular-nums; }
-.px-logo {
-    width: 34px; height: 34px; border-radius: 8px; background: var(--px-accent); color: #fff;
-    display: flex; align-items: center; justify-content: center;
-}
-.px-logo svg { width: 18px; height: 18px; }
+.px-logo-img { width: 34px; height: 34px; border-radius: 8px; display: block; flex-shrink: 0; }
+.px-metabox-brand { display: inline-flex; align-items: center; padding-right: 8px; margin-right: 4px; border-right: 1px solid var(--px-border); }
+.px-metabox-brand img { display: block; border-radius: 5px; }
 .px-topbar-actions { display: flex; align-items: center; gap: 12px; }
 .px-search-box {
     display: flex; align-items: center; gap: 8px; padding: 0 10px;

@@ -30,9 +30,10 @@ final class AdminApp
 
     public function register_menu(): void
     {
-        $icon_svg = 'data:image/svg+xml;base64,' . base64_encode(
-            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>'
-        );
+        $icon_path = PROTOXEN_SEO_PATH . 'assets/brand/wp-menu-icon.svg';
+        $icon_svg  = is_readable($icon_path)
+            ? 'data:image/svg+xml;base64,' . base64_encode((string) file_get_contents($icon_path))
+            : 'dashicons-chart-line';
 
         add_menu_page(
             __('ProtoXen SEO', 'protoxen-seo'),

@@ -5,9 +5,7 @@ defined('ABSPATH') || exit;
     <!-- Top Header -->
     <header class="px-topbar">
         <div class="px-brand">
-            <div class="px-logo">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            </div>
+            <img src="<?php echo esc_url(PROTOXEN_SEO_URL . 'assets/brand/logo-mark.svg'); ?>" alt="ProtoXen SEO" class="px-logo-img" width="34" height="34" />
             <div>
                 <h1><?php esc_html_e('ProtoXen SEO', 'protoxen-seo'); ?></h1>
                 <span class="px-version" x-text="'v' + version"></span>

@@ -94,6 +94,9 @@ final class Metabox
         >
             <!-- Tabs -->
             <div class="px-seo-tabs">
+                <div class="px-metabox-brand" title="ProtoXen SEO">
+                    <img src="<?php echo esc_url(PROTOXEN_SEO_URL . 'assets/brand/logo-mark.svg'); ?>" alt="ProtoXen SEO" width="22" height="22" />
+                </div>
                 <button type="button" @click="tab = 'serp'" :class="tab === 'serp' ? 'is-active' : ''" class="px-seo-tab">
                     <svg class="px-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                     <span><?php esc_html_e('SERP & Meta', 'protoxen-seo'); ?></span>

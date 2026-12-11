@@ -5,6 +5,7 @@ namespace ProtoXen\SEO\Core;
 use ProtoXen\SEO\Admin\AdminApp;
 use ProtoXen\SEO\Content\ImageSeo;
 use ProtoXen\SEO\Content\LinkAssistant;
+use ProtoXen\SEO\Frontend\AdminBar;
 use ProtoXen\SEO\Frontend\Breadcrumbs;
 use ProtoXen\SEO\Frontend\Head;
 use ProtoXen\SEO\Frontend\OpenGraph;
@@ -109,6 +110,7 @@ final class Plugin
 
             // Core Frontend Head (titles, descriptions, robots, canonical)
             (new Head())->register();
+            (new AdminBar())->register();
 
             if (Options::is_module_active('opengraph')) {
                 (new OpenGraph())->register();

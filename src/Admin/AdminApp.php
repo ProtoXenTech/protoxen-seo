@@ -4,6 +4,7 @@ namespace ProtoXen\SEO\Admin;
 
 use ProtoXen\SEO\Content\LinkAssistant;
 use ProtoXen\SEO\Core\Meta;
+use ProtoXen\SEO\Core\Options;
 
 defined('ABSPATH') || exit;
 
@@ -14,17 +15,34 @@ final class AdminApp
 {
     public function register(): void
     {
+        global $pagenow;
+
         add_action('admin_menu', [$this, 'register_menu']);
         add_action('admin_enqueue_scripts', [$this, 'enqueue_assets']);
 
-        (new Metabox())->register();
-        (new TermMetabox())->register();
-        (new UserProfile())->register();
+        if ($pagenow === 'plugins.php') {
+            add_filter('plugin_action_links_' . plugin_basename(PROTOXEN_SEO_FILE), [$this, 'add_action_links']);
+            add_filter('plugin_row_meta', [$this, 'add_row_meta'], 10, 2);
+        }
 
-        // Add SEO status column to Posts, Pages, and Products.
-        foreach (['post', 'page', 'product'] as $pt) {
-            add_filter("manage_{$pt}_posts_columns", [$this, 'add_seo_column']);
-            add_action("manage_{$pt}_posts_custom_column", [$this, 'render_seo_column'], 10, 2);
+        if (in_array($pagenow, ['post.php', 'post-new.php'], true)) {
+            (new Metabox())->register();
+        }
+
+        if (in_array($pagenow, ['edit-tags.php', 'term.php'], true) || wp_doing_ajax()) {
+            (new TermMetabox())->register();
+        }
+
+        if (in_array($pagenow, ['profile.php', 'user-edit.php'], true)) {
+            (new UserProfile())->register();
+        }
+
+        // Add SEO status column on post list tables (and inline-save AJAX).
+        if ($pagenow === 'edit.php' || wp_doing_ajax()) {
+            foreach (['post', 'page', 'product'] as $pt) {
+                add_filter("manage_{$pt}_posts_columns", [$this, 'add_seo_column']);
+                add_action("manage_{$pt}_posts_custom_column", [$this, 'render_seo_column'], 10, 2);
+            }
         }
     }
 
@@ -56,34 +74,27 @@ final class AdminApp
         }
 
         wp_enqueue_style(
-            'protoxen-seo-fonts',
-            'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600&display=swap',
-            [],
-            null
-        );
-
-        wp_enqueue_style(
             'protoxen-seo-admin',
             PROTOXEN_SEO_URL . 'assets/dist/admin.css',
-            ['protoxen-seo-fonts'],
+            [],
             PROTOXEN_SEO_VERSION
         );
 
-        // Load Alpine.js locally (no CDN dependency).
+        // Load admin SPA script and Alpine.js in footer so they never render-block.
+        wp_enqueue_script(
+            'protoxen-seo-admin',
+            PROTOXEN_SEO_URL . 'assets/dist/admin.js',
+            [],
+            PROTOXEN_SEO_VERSION,
+            true
+        );
+
         wp_enqueue_script(
             'protoxen-seo-alpine',
             PROTOXEN_SEO_URL . 'assets/vendor/alpine.min.js',
             ['protoxen-seo-admin'],
             '3.14.8',
             true
-        );
-
-        wp_enqueue_script(
-            'protoxen-seo-admin',
-            PROTOXEN_SEO_URL . 'assets/dist/admin.js',
-            [],
-            PROTOXEN_SEO_VERSION,
-            false
         );
 
         wp_localize_script('protoxen-seo-admin', 'ProtoXenSeoConfig', [
@@ -142,5 +153,53 @@ final class AdminApp
     public function render_app(): void
     {
         require PROTOXEN_SEO_PATH . 'src/Admin/views/app.php';
+    }
+
+    /**
+     * Add relevant links (Settings, XML Sitemap) on the Plugins list screen.
+     *
+     * @param array<int|string, string> $links
+     * @return array<int|string, string>
+     */
+    public function add_action_links(array $links): array
+    {
+        $custom = [
+            'settings' => sprintf(
+                '<a href="%s">%s</a>',
+                esc_url(admin_url('admin.php?page=protoxen-seo')),
+                esc_html__('Settings', 'protoxen-seo')
+            ),
+        ];
+
+        if (Options::is_module_active('sitemap')) {
+            $custom['sitemap'] = sprintf(
+                '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
+                esc_url(home_url('/sitemap_index.xml')),
+                esc_html__('XML Sitemap', 'protoxen-seo')
+            );
+        }
+
+        return array_merge($custom, $links);
+    }
+
+    /**
+     * Add documentation/support links to the plugin row meta.
+     *
+     * @param array<int, string> $links
+     * @return array<int, string>
+     */
+    public function add_row_meta(array $links, string $file): array
+    {
+        if ($file !== plugin_basename(PROTOXEN_SEO_FILE)) {
+            return $links;
+        }
+
+        $links[] = sprintf(
+            '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
+            esc_url('https://protoxen.com'),
+            esc_html__('Documentation', 'protoxen-seo')
+        );
+
+        return $links;
     }
 }

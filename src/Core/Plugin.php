@@ -79,7 +79,13 @@ final class Plugin
             }
         }
 
-        // Frontend-only rendering, redirects, sitemaps, and 404 capture.
+        // Rewrite rules must register in all contexts (including admin & WP-CLI) so flush_rewrite_rules() preserves them.
+        if (Options::is_module_active('sitemap')) {
+            (new SitemapRouter())->register();
+        }
+        (new RobotsAndLlms())->register();
+
+        // Frontend-only rendering, redirects, and 404 capture.
         if (!$is_admin && !$is_cron && !$is_cli) {
             if (Options::is_module_active('redirects')) {
                 add_action('template_redirect', [new RedirectsManager(), 'maybe_redirect'], 0);
@@ -118,12 +124,6 @@ final class Plugin
                     (new ProductSchema())->register();
                 }
             }
-
-            if (Options::is_module_active('sitemap')) {
-                (new SitemapRouter())->register();
-            }
-
-            (new RobotsAndLlms())->register();
         }
 
         // REST API routes (lightweight single hook; callbacks resolve on REST requests only).
